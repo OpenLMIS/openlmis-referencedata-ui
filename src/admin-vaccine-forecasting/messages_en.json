@@ -4,7 +4,6 @@
     "adminVaccineForecasting.error.maxLength": "Enter at most ${max} characters.",
     "adminVaccineForecasting.error.number": "Enter a number, with a dot as the decimal separator.",
     "adminVaccineForecasting.error.integer": "Enter a whole number.",
-    "adminVaccineForecasting.error.minimum": "Enter a value of at least ${min}.",
     "adminVaccineForecasting.error.range": "Enter a value from ${min} to ${max}.",
     "adminVaccineForecasting.error.rangeBelow": "Enter a value from ${min} up to, but not including, ${max}.",
     "adminVaccineForecasting.error.rangeAbove": "Enter a value above ${min}, up to ${max}.",

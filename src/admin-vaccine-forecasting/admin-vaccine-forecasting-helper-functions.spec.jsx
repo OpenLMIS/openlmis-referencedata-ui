@@ -173,12 +173,23 @@ describe('admin vaccine forecasting helpers', function() {
 
             expect(validateForecastingSetting(this.setting)).toEqual({
                 dosesPerTarget: {
-                    key: PREFIX + 'minimum',
+                    key: PREFIX + 'range',
                     params: {
-                        min: '1'
+                        min: '1',
+                        max: '2147483647'
                     }
                 }
             });
+        });
+
+        it('should refuse doses per target beyond what the API can hold', function() {
+            this.setting.dosesPerTarget = '2147483648';
+
+            expect(validateForecastingSetting(this.setting).dosesPerTarget.key).toEqual(PREFIX + 'range');
+
+            this.setting.dosesPerTarget = '2147483647';
+
+            expect(validateForecastingSetting(this.setting)).toEqual({});
         });
 
         it('should refuse doses per target that are not a whole number', function() {
