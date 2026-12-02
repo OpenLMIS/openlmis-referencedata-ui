@@ -129,6 +129,27 @@ describe('usePopulationSegments', function() {
         expect(service.getPopulationSegments.callCount).toBe(2);
     });
 
+    it('should keep the loading modal open until the reloaded list is back', function() {
+        var reload = $q.defer();
+        service.getPopulationSegments.andReturn(reload.promise);
+        run(function() {
+            current.editor.open(segments[0]);
+        });
+
+        run(function() {
+            current.editor.submit();
+        });
+        flush();
+
+        expect(service.getPopulationSegments.callCount).toBe(2);
+        expect(loadingModalService.close.callCount).toBe(1);
+
+        reload.resolve(segments);
+        flush();
+
+        expect(loadingModalService.close.callCount).toBe(3);
+    });
+
     it('should update a segment by its id', function() {
         run(function() {
             current.editor.open(segments[0]);

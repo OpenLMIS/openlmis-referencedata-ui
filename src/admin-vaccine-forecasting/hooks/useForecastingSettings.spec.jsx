@@ -137,6 +137,13 @@ describe('useForecastingSettings', function() {
     });
 
     it('should reload when another program is selected', function() {
+        var otherSettings = [{
+            id: 'other-setting-id',
+            programId: 'other-program-id'
+        }];
+        service.getForecastingSettings.andCallFake(function(programId) {
+            return $q.resolve(programId === 'program-id' ? settings : otherSettings);
+        });
         render(program);
 
         render({
@@ -146,6 +153,7 @@ describe('useForecastingSettings', function() {
 
         expect(service.getForecastingSettings).toHaveBeenCalledWith('other-program-id');
         expect(service.getProgramOrderables).toHaveBeenCalledWith('PRG001');
+        expect(current.settings).toEqual(otherSettings);
     });
 
     it('should offer the products sorted by label and the segments', function() {
@@ -212,7 +220,10 @@ describe('useForecastingSettings', function() {
     });
 
     it('should keep the program of an edited setting', function() {
-        render(program);
+        render({
+            id: 'other-program-id',
+            code: 'PRG001'
+        });
         run(function() {
             current.editor.open(settings[0]);
         });
