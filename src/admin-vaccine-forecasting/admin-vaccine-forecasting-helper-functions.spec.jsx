@@ -44,7 +44,7 @@ describe('admin vaccine forecasting helpers', function() {
             dosesPerTarget: '1',
             coveragePercentage: '95',
             wastagePercentage: '50',
-            bufferMonths: ''
+            bufferMonths: '1'
         };
         this.supplyRatio = {
             vaccineOrderableId: 'vaccine-id',
@@ -130,7 +130,7 @@ describe('admin vaccine forecasting helpers', function() {
 
     describe('validateForecastingSetting', function() {
 
-        it('should accept a valid setting without buffer months', function() {
+        it('should accept a valid setting', function() {
             expect(validateForecastingSetting(this.setting)).toEqual({});
         });
 
@@ -234,8 +234,24 @@ describe('admin vaccine forecasting helpers', function() {
             expect(validateForecastingSetting(this.setting).coveragePercentage.key).toEqual(PREFIX + 'range');
         });
 
-        it('should treat null buffer months of a saved setting as empty', function() {
-            this.setting.bufferMonths = null;
+        it('should require buffer months', function() {
+            this.setting.bufferMonths = '';
+
+            expect(validateForecastingSetting(this.setting)).toEqual({
+                bufferMonths: {
+                    key: PREFIX + 'required'
+                }
+            });
+        });
+
+        it('should accept no buffer', function() {
+            this.setting.bufferMonths = '0';
+
+            expect(validateForecastingSetting(this.setting)).toEqual({});
+        });
+
+        it('should accept a buffer below one month', function() {
+            this.setting.bufferMonths = '0.1';
 
             expect(validateForecastingSetting(this.setting)).toEqual({});
         });
@@ -331,14 +347,14 @@ describe('admin vaccine forecasting helpers', function() {
 
     describe('toForecastingSettingPayload', function() {
 
-        it('should send the program, numbers as numbers and empty buffer months as null', function() {
+        it('should send the program and numbers as numbers, zero included', function() {
             expect(toForecastingSettingPayload({
                 orderableId: 'orderable-id',
                 populationSegmentId: 'segment-id',
                 dosesPerTarget: '2',
                 coveragePercentage: '95',
                 wastagePercentage: '0',
-                bufferMonths: '',
+                bufferMonths: '0',
                 errors: {}
             }, 'program-id')).toEqual({
                 programId: 'program-id',
@@ -347,7 +363,7 @@ describe('admin vaccine forecasting helpers', function() {
                 dosesPerTarget: 2,
                 coveragePercentage: 95,
                 wastagePercentage: 0,
-                bufferMonths: null
+                bufferMonths: 0
             });
         });
 
