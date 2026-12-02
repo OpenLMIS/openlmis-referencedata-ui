@@ -46,10 +46,10 @@ const ForecastingSettingsTab = ({ loadingModalService, formatMessage, program })
     const load = () => {
         if (!program) {
             setSettings([]);
-            return;
+            return $q.resolve();
         }
         loadingModalService.open();
-        $q.all([
+        return $q.all([
             service.getForecastingSettings(program.id),
             service.getProgramOrderables(program.code),
             service.getPopulationSegments()
@@ -62,7 +62,9 @@ const ForecastingSettingsTab = ({ loadingModalService, formatMessage, program })
             .finally(() => loadingModalService.close());
     };
 
-    useEffect(load, [program && program.id]);
+    useEffect(() => {
+        load();
+    }, [program && program.id]);
 
     const orderablesById = useMemo(() => indexById(orderables), [orderables]);
     const segmentsById = useMemo(() => indexById(segments), [segments]);

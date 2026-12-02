@@ -55,15 +55,18 @@ export const useConfigurationEditor = ({
             return;
         }
 
+        setErrors({});
+        setFormError(null);
+
         const payload = toPayload(values);
         loadingModalService.open();
+        // The reload runs under the same loading modal, which is closed once the list is back.
         (payload.id ? update(payload) : create(payload))
             .then(() => {
                 close();
                 toast.success(formatMessage(savedMessageKey));
-                onSaved();
-            })
-            .catch((response) => {
+                return onSaved();
+            }, (response) => {
                 const { field, message } = fieldErrorFromResponse(response, fieldNames);
                 const text = message || formatMessage(UNKNOWN_ERROR);
                 if (field) {
@@ -101,9 +104,8 @@ export const useConfigurationDeletion = ({
             .then(() => {
                 close();
                 toast.success(formatMessage(deletedMessageKey));
-                onDeleted();
-            })
-            .catch((response) => setError(messageOf(response, formatMessage)))
+                return onDeleted();
+            }, (response) => setError(messageOf(response, formatMessage)))
             .finally(() => loadingModalService.close());
     };
 
