@@ -13,86 +13,58 @@
  * http://www.gnu.org/licenses.  For additional information contact info@OpenLMIS.org. 
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import getService from '../../react-components/utils/angular-utils';
 import PopulationSegmentsTab from './PopulationSegmentsTab';
 import ForecastingSettingsTab from './ForecastingSettingsTab';
 import SupplyRatiosTab from './SupplyRatiosTab';
+import useVaccineForecastingPage from '../hooks/useVaccineForecastingPage';
 
-const TABS = [
-    { name: 'segments', labelKey: 'adminVaccineForecasting.tab.segments' },
-    { name: 'settings', labelKey: 'adminVaccineForecasting.tab.settings' },
-    { name: 'supplyRatios', labelKey: 'adminVaccineForecasting.tab.supplyRatios' }
-];
-
-/**
- * The program selected here scopes the forecasting settings and the product lists of the settings
- * and supply ratio forms. Supply ratios themselves belong to no program.
- */
 const VaccineForecastingPage = ({ loadingModalService }) => {
     const { formatMessage } = useMemo(() => getService('messageService'), []);
     const programService = useMemo(() => getService('programService'), []);
-    const [currentTab, setCurrentTab] = useState('segments');
-    const [programs, setPrograms] = useState([]);
-    const [programId, setProgramId] = useState('');
-
-    useEffect(() => {
-        programService.getAll().then(setPrograms);
-    }, []);
-
-    const program = programs.find((candidate) => candidate.id === programId);
+    const page = useVaccineForecastingPage(programService);
+    const tabProps = { loadingModalService, formatMessage, program: page.program };
 
     return (
         <div className='page-responsive'>
-            <h2 className='admin-buq-page-title'>
-                {formatMessage('adminVaccineForecasting.label')}
-            </h2>
+            <h2 className='admin-buq-page-title'>{formatMessage('adminVaccineForecasting.label')}</h2>
             <nav>
-                <ul className='admin-buq-navigation'>
-                    {TABS.map((tab) => (
+                <ul className='admin-buq-navigation' role='tablist'>
+                    {page.tabs.map((tab) => (
                         <li
                             key={tab.name}
-                            className={`admin-buq-link ${currentTab === tab.name ? 'active' : ''}`}
-                            onClick={() => setCurrentTab(tab.name)}
+                            role='tab'
+                            tabIndex={0}
+                            aria-selected={page.currentTab === tab.name}
+                            className={`admin-buq-link ${page.currentTab === tab.name ? 'active' : ''}`}
+                            onClick={() => page.selectTab(tab.name)}
+                            onKeyDown={(event) => page.onTabKeyDown(event, tab.name)}
                         >
                             {formatMessage(tab.labelKey)}
                         </li>
                     ))}
                 </ul>
             </nav>
-            {currentTab !== 'segments' &&
+            {page.currentTab !== 'segments' &&
                 <div className='admin-vaccine-forecasting-program'>
                     <label htmlFor='adminVaccineForecastingProgram'>
                         {formatMessage('adminVaccineForecasting.program')}
                     </label>
                     <select
                         id='adminVaccineForecastingProgram'
-                        value={programId}
-                        onChange={(event) => setProgramId(event.target.value)}
+                        value={page.programId}
+                        onChange={(event) => page.selectProgram(event.target.value)}
                     >
                         <option value=''>{formatMessage('adminVaccineForecasting.select')}</option>
-                        {programs.map((candidate) => (
-                            <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
+                        {page.programs.map((program) => (
+                            <option key={program.id} value={program.id}>{program.name}</option>
                         ))}
                     </select>
                 </div>}
-            {currentTab === 'segments' &&
-                <PopulationSegmentsTab
-                    loadingModalService={loadingModalService}
-                    formatMessage={formatMessage}
-                />}
-            {currentTab === 'settings' &&
-                <ForecastingSettingsTab
-                    loadingModalService={loadingModalService}
-                    formatMessage={formatMessage}
-                    program={program}
-                />}
-            {currentTab === 'supplyRatios' &&
-                <SupplyRatiosTab
-                    loadingModalService={loadingModalService}
-                    formatMessage={formatMessage}
-                    program={program}
-                />}
+            {page.currentTab === 'segments' && <PopulationSegmentsTab {...tabProps} />}
+            {page.currentTab === 'settings' && <ForecastingSettingsTab {...tabProps} />}
+            {page.currentTab === 'supplyRatios' && <SupplyRatiosTab {...tabProps} />}
         </div>
     );
 };
