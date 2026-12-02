@@ -29,7 +29,6 @@ const FieldInput = ({ field, value, invalid, onChange, formatMessage }) => {
                 className={className}
                 value={toInputValue(value)}
                 onChange={handleChange}
-                disabled={field.disabled}
             >
                 <option value=''>{formatMessage('adminVaccineForecasting.select')}</option>
                 {field.options.map((option) => (
