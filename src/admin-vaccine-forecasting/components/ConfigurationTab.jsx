@@ -17,6 +17,7 @@ import React, { useMemo } from 'react';
 import Table from '../../react-components/table/table';
 import Modal from '../../react-components/modals/Modal';
 import ConfigurationModalForm from './ConfigurationModalForm';
+import ConfigurationTableHeader from './ConfigurationTableHeader';
 import DeleteConfirmation from './DeleteConfirmation';
 import RowActions from './RowActions';
 
@@ -42,17 +43,7 @@ const ConfigurationTab = ({
     return (
         <div className='admin-buq-row'>
             <div className='admin-buq-main'>
-                <div className='admin-buq-table-header'>
-                    <button
-                        type='button'
-                        className={`add admin-buq-table-add-button ${addHint ? 'disabled-button' : ''}`}
-                        disabled={!!addHint}
-                        onClick={onAdd}
-                    >
-                        {addLabel}
-                    </button>
-                    {addHint && <span>{addHint}</span>}
-                </div>
+                <ConfigurationTableHeader addLabel={addLabel} onAdd={onAdd} addHint={addHint} />
                 <Table columns={columnsWithActions} data={data} />
             </div>
             <Modal isOpen={!!editor.values}>
