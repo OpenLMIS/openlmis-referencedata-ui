@@ -18,6 +18,9 @@ const ERROR = 'adminVaccineForecasting.error.';
 // A leading minus is accepted so that a negative value reads as out of range, not as "not a number".
 const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
 
+// Doses per target are a Java int in the API.
+const MAX_INTEGER = 2147483647;
+
 export const SUPPLY_RATIO_TYPES = ['DOSE', 'VIAL', 'BOX'];
 
 /**
@@ -74,11 +77,8 @@ const checkNumber = (value, { min, max, minExclusive, maxExclusive, decimals, in
 
     const number = Number(text);
     const belowMin = minExclusive ? number <= min : number < min;
-    const aboveMax = max !== undefined && (maxExclusive ? number >= max : number > max);
+    const aboveMax = maxExclusive ? number >= max : number > max;
     if (belowMin || aboveMax) {
-        if (max === undefined) {
-            return error('minimum', { min: String(min) });
-        }
         if (minExclusive) {
             return error('rangeAbove', { min: String(min), max: String(max) });
         }
@@ -111,7 +111,7 @@ export const validatePopulationSegment = (values) => withoutEmpty({
 export const validateForecastingSetting = (values) => withoutEmpty({
     orderableId: checkRequired(values.orderableId),
     populationSegmentId: checkRequired(values.populationSegmentId),
-    dosesPerTarget: checkNumber(values.dosesPerTarget, { min: 1, integer: true }),
+    dosesPerTarget: checkNumber(values.dosesPerTarget, { min: 1, max: MAX_INTEGER, integer: true }),
     coveragePercentage: checkNumber(values.coveragePercentage, PERCENTAGE),
     wastagePercentage: checkNumber(values.wastagePercentage, { ...PERCENTAGE, maxExclusive: true }),
     bufferMonths: checkNumber(values.bufferMonths, { min: 0, max: 12, decimals: 2 })
