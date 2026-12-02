@@ -57,9 +57,9 @@ const checkText = (value, maxLength) => {
  * Bounds mirror the API's bean constraints. Message parameters are strings because the message
  * service treats a falsy parameter, such as 0, as missing.
  */
-const checkNumber = (value, { required = true, min, max, minExclusive, maxExclusive, decimals, integer }) => {
+const checkNumber = (value, { min, max, minExclusive, maxExclusive, decimals, integer }) => {
     if (isEmpty(value)) {
-        return required ? error('required') : undefined;
+        return error('required');
     }
 
     const text = String(value).trim();
@@ -114,7 +114,7 @@ export const validateForecastingSetting = (values) => withoutEmpty({
     dosesPerTarget: checkNumber(values.dosesPerTarget, { min: 1, integer: true }),
     coveragePercentage: checkNumber(values.coveragePercentage, PERCENTAGE),
     wastagePercentage: checkNumber(values.wastagePercentage, { ...PERCENTAGE, maxExclusive: true }),
-    bufferMonths: checkNumber(values.bufferMonths, { required: false, min: 0, max: 12, decimals: 2 })
+    bufferMonths: checkNumber(values.bufferMonths, { min: 0, max: 12, decimals: 2 })
 });
 
 export const validateSupplyRatio = (values) => {

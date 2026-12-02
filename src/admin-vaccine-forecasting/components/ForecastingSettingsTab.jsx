@@ -33,6 +33,9 @@ const FIELD_NAMES = ['orderableId', 'populationSegmentId', 'dosesPerTarget', 'co
 
 const byLabel = (left, right) => left.label.localeCompare(right.label);
 
+// The BUQ service's default for a setting saved without buffer months.
+const DEFAULT_BUFFER_MONTHS = '1';
+
 const ForecastingSettingsTab = ({ loadingModalService, formatMessage, program }) => {
     const service = useMemo(() => getService('adminVaccineForecastingService'), []);
     const $q = useMemo(() => getService('$q'), []);
@@ -87,7 +90,8 @@ const ForecastingSettingsTab = ({ loadingModalService, formatMessage, program })
             type: 'number', required: true },
         { name: 'wastagePercentage', labelKey: 'adminVaccineForecasting.setting.wastagePercentage',
             type: 'number', required: true },
-        { name: 'bufferMonths', labelKey: 'adminVaccineForecasting.setting.bufferMonths', type: 'number' }
+        { name: 'bufferMonths', labelKey: 'adminVaccineForecasting.setting.bufferMonths', type: 'number',
+            required: true }
     ], [orderables, segments]);
 
     const editor = useConfigurationEditor({
@@ -157,7 +161,7 @@ const ForecastingSettingsTab = ({ loadingModalService, formatMessage, program })
                     <button
                         type='button'
                         className='add admin-buq-table-add-button'
-                        onClick={() => editor.open({ programId: program.id })}
+                        onClick={() => editor.open({ programId: program.id, bufferMonths: DEFAULT_BUFFER_MONTHS })}
                     >
                         {formatMessage('adminVaccineForecasting.setting.add')}
                     </button>
