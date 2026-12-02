@@ -1,0 +1,21 @@
+.admin-buq .admin-vaccine-forecasting-program {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: 1em;
+
+    label {
+        margin: 0;
+        font-weight: bold;
+    }
+}
+
+.admin-buq .admin-vaccine-forecasting-add-hint {
+    @include margin-left(auto);
+    @include margin-right(0.5em);
+    align-self: center;
+
+    + .admin-buq-table-add-button {
+        @include margin-left(0);
+    }
+}
