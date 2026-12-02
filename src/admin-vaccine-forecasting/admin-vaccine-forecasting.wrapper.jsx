@@ -32,14 +32,15 @@ import VaccineForecastingPage from './components/VaccineForecastingPage';
         return {
             template: '<div id="adminVaccineForecasting" class="admin-buq"></div>',
             replace: true,
-            link: function() {
+            link: function(scope, element) {
                 ReactDOM.render(
                     <>
                         <VaccineForecastingPage loadingModalService={loadingModalService} />
                         <ToastContainer theme='colored' />
                     </>,
-                    document.getElementById('adminVaccineForecasting')
+                    element[0]
                 );
+                scope.$on('$destroy', () => ReactDOM.unmountComponentAtNode(element[0]));
             }
         };
     }
