@@ -17,6 +17,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import getService from '../../react-components/utils/angular-utils';
 import PopulationSegmentsTab from './PopulationSegmentsTab';
 import ForecastingSettingsTab from './ForecastingSettingsTab';
+import SupplyRatiosTab from './SupplyRatiosTab';
 
 const TABS = [
     { name: 'segments', labelKey: 'adminVaccineForecasting.tab.segments' },
@@ -82,6 +83,12 @@ const VaccineForecastingPage = ({ loadingModalService }) => {
                 />}
             {currentTab === 'settings' &&
                 <ForecastingSettingsTab
+                    loadingModalService={loadingModalService}
+                    formatMessage={formatMessage}
+                    program={program}
+                />}
+            {currentTab === 'supplyRatios' &&
+                <SupplyRatiosTab
                     loadingModalService={loadingModalService}
                     formatMessage={formatMessage}
                     program={program}
