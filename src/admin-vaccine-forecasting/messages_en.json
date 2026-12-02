@@ -37,7 +37,7 @@
     "adminVaccineForecasting.setting.dosesPerTarget": "Doses per target",
     "adminVaccineForecasting.setting.coveragePercentage": "Coverage (%)",
     "adminVaccineForecasting.setting.wastagePercentage": "Wastage (%)",
-    "adminVaccineForecasting.setting.bufferMonths": "Buffer (months, 1 if empty)",
+    "adminVaccineForecasting.setting.bufferMonths": "Buffer (months)",
     "adminVaccineForecasting.setting.add": "Add forecasting setting",
     "adminVaccineForecasting.setting.addTitle": "Add forecasting setting",
     "adminVaccineForecasting.setting.editTitle": "Edit forecasting setting",
