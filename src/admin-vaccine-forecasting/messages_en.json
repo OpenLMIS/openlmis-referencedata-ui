@@ -43,5 +43,19 @@
     "adminVaccineForecasting.setting.editTitle": "Edit forecasting setting",
     "adminVaccineForecasting.setting.saved": "Forecasting setting saved.",
     "adminVaccineForecasting.setting.deleted": "Forecasting setting deleted.",
-    "adminVaccineForecasting.setting.deleteConfirm": "Delete the forecasting setting of ${product}?"
+    "adminVaccineForecasting.setting.deleteConfirm": "Delete the forecasting setting of ${product}?",
+    "adminVaccineForecasting.selectProgramToAdd": "Select a program to choose its products.",
+    "adminVaccineForecasting.supplyRatio.vaccine": "Vaccine",
+    "adminVaccineForecasting.supplyRatio.supply": "Supply",
+    "adminVaccineForecasting.supplyRatio.type": "Per",
+    "adminVaccineForecasting.supplyRatio.type.DOSE": "Dose",
+    "adminVaccineForecasting.supplyRatio.type.VIAL": "Vial",
+    "adminVaccineForecasting.supplyRatio.type.BOX": "Box",
+    "adminVaccineForecasting.supplyRatio.ratio": "Ratio",
+    "adminVaccineForecasting.supplyRatio.add": "Add supply ratio",
+    "adminVaccineForecasting.supplyRatio.addTitle": "Add supply ratio",
+    "adminVaccineForecasting.supplyRatio.editTitle": "Edit supply ratio",
+    "adminVaccineForecasting.supplyRatio.saved": "Supply ratio saved.",
+    "adminVaccineForecasting.supplyRatio.deleted": "Supply ratio deleted.",
+    "adminVaccineForecasting.supplyRatio.deleteConfirm": "Delete the supply ratio of ${supply} for ${vaccine}?"
 }
