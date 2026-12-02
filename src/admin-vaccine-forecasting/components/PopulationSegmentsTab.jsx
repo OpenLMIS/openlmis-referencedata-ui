@@ -43,12 +43,14 @@ const PopulationSegmentsTab = ({ loadingModalService, formatMessage }) => {
 
     const load = () => {
         loadingModalService.open();
-        service.getPopulationSegments()
+        return service.getPopulationSegments()
             .then(setSegments)
             .finally(() => loadingModalService.close());
     };
 
-    useEffect(load, []);
+    useEffect(() => {
+        load();
+    }, []);
 
     const editor = useConfigurationEditor({
         validate: validatePopulationSegment,
