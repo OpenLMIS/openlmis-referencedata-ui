@@ -305,6 +305,60 @@ describe('configuration editor hooks', function() {
             expect(current.formError).toBe(null);
         });
 
+        it('should keep the loading modal open until the list has reloaded', function() {
+            var reload = $q.defer();
+            options.onSaved.andReturn(reload.promise);
+            run(function() {
+                current.open({
+                    code: 'CHB1'
+                });
+            });
+
+            run(function() {
+                current.submit();
+            });
+            flush();
+
+            expect(options.onSaved).toHaveBeenCalled();
+            expect(loadingModalService.close).not.toHaveBeenCalled();
+
+            reload.resolve();
+            flush();
+
+            expect(loadingModalService.close).toHaveBeenCalled();
+        });
+
+        it('should drop the errors of an earlier attempt when sending again', function() {
+            var responses = [{
+                data: {
+                    messageKey: 'buq.error.populationSegment.code.duplicated',
+                    message: 'Duplicated.'
+                }
+            }, {
+                status: 502
+            }];
+            options.create.andCallFake(function() {
+                return $q.reject(responses.shift());
+            });
+            run(function() {
+                current.open({
+                    code: 'CHB1'
+                });
+            });
+            run(function() {
+                current.submit();
+            });
+            flush();
+
+            run(function() {
+                current.submit();
+            });
+            flush();
+
+            expect(current.errors).toEqual({});
+            expect(current.formError).toEqual('adminVaccineForecasting.error.unknown');
+        });
+
         it('should close without saving', function() {
             run(function() {
                 current.open({
@@ -379,6 +433,27 @@ describe('configuration editor hooks', function() {
             expect(current.item).toBe(null);
             expect(toast.success).toHaveBeenCalledWith('deleted.key');
             expect(options.onDeleted).toHaveBeenCalled();
+        });
+
+        it('should keep the loading modal open until the list has reloaded', function() {
+            var reload = $q.defer();
+            options.onDeleted.andReturn(reload.promise);
+            run(function() {
+                current.open(item);
+            });
+
+            run(function() {
+                current.confirm();
+            });
+            flush();
+
+            expect(options.onDeleted).toHaveBeenCalled();
+            expect(loadingModalService.close).not.toHaveBeenCalled();
+
+            reload.resolve();
+            flush();
+
+            expect(loadingModalService.close).toHaveBeenCalled();
         });
 
         it('should keep the item and show the message of a refused delete', function() {

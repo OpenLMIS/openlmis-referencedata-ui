@@ -49,7 +49,7 @@ const SupplyRatiosTab = ({ loadingModalService, formatMessage, program }) => {
 
     const load = () => {
         loadingModalService.open();
-        service.getSupplyRatios()
+        return service.getSupplyRatios()
             .then((loaded) => {
                 setSupplyRatios(loaded);
                 return service.getOrderablesByIds(uniqueOrderableIds(loaded));
@@ -58,17 +58,28 @@ const SupplyRatiosTab = ({ loadingModalService, formatMessage, program }) => {
             .finally(() => loadingModalService.close());
     };
 
-    useEffect(load, []);
+    useEffect(() => {
+        load();
+    }, []);
 
     useEffect(() => {
         if (!program) {
             setProgramOrderables([]);
-            return;
+            return undefined;
         }
+        // A response for a program that is no longer selected is dropped.
+        let selected = true;
         loadingModalService.open();
         service.getProgramOrderables(program.code)
-            .then(setProgramOrderables)
+            .then((loaded) => {
+                if (selected) {
+                    setProgramOrderables(loaded);
+                }
+            })
             .finally(() => loadingModalService.close());
+        return () => {
+            selected = false;
+        };
     }, [program && program.id]);
 
     const orderablesById = useMemo(
