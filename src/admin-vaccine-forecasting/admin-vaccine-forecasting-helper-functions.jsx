@@ -166,9 +166,9 @@ export const toSupplyRatioPayload = (values) => withId(values.id, {
  * gives null: the message then belongs to the form as a whole.
  */
 export const fieldErrorFromResponse = (response, fieldNames) => {
-    const data = response && response.data;
-    const messageKey = data && data.messageKey;
-    const message = (data && data.message) || null;
+    const data = response?.data;
+    const messageKey = data?.messageKey;
+    const message = data?.message || null;
 
     let field = API_ERROR_FIELDS[messageKey];
     if (!field && messageKey === VALIDATION_ERROR_KEY && message) {
