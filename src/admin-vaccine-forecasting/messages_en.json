@@ -30,5 +30,18 @@
     "adminVaccineForecasting.segment.editTitle": "Edit population segment",
     "adminVaccineForecasting.segment.saved": "Population segment saved.",
     "adminVaccineForecasting.segment.deleted": "Population segment deleted.",
-    "adminVaccineForecasting.segment.deleteConfirm": "Delete population segment \"${name}\"?"
+    "adminVaccineForecasting.segment.deleteConfirm": "Delete population segment \"${name}\"?",
+    "adminVaccineForecasting.selectProgramFirst": "Select a program to see its forecasting settings.",
+    "adminVaccineForecasting.setting.product": "Product",
+    "adminVaccineForecasting.setting.segment": "Population segment",
+    "adminVaccineForecasting.setting.dosesPerTarget": "Doses per target",
+    "adminVaccineForecasting.setting.coveragePercentage": "Coverage (%)",
+    "adminVaccineForecasting.setting.wastagePercentage": "Wastage (%)",
+    "adminVaccineForecasting.setting.bufferMonths": "Buffer (months, 1 if empty)",
+    "adminVaccineForecasting.setting.add": "Add forecasting setting",
+    "adminVaccineForecasting.setting.addTitle": "Add forecasting setting",
+    "adminVaccineForecasting.setting.editTitle": "Edit forecasting setting",
+    "adminVaccineForecasting.setting.saved": "Forecasting setting saved.",
+    "adminVaccineForecasting.setting.deleted": "Forecasting setting deleted.",
+    "adminVaccineForecasting.setting.deleteConfirm": "Delete the forecasting setting of ${product}?"
 }
