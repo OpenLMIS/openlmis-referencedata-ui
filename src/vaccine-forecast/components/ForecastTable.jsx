@@ -15,39 +15,10 @@
 
 import React, { useMemo } from 'react';
 import Table from '../../react-components/table/table';
+import { forecastListColumns } from './forecastColumns';
 
-/**
- * Forecasts with their facility, program, year and status, each opening on its detail page.
- */
 const ForecastTable = ({ forecasts, onView, formatMessage, showProgram = true }) => {
-    const columns = useMemo(() => [
-        {
-            Header: formatMessage('vaccineForecast.facility'),
-            accessor: 'facilityName'
-        },
-        ...(showProgram ? [{
-            Header: formatMessage('vaccineForecast.program'),
-            accessor: 'programName'
-        }] : []),
-        {
-            Header: formatMessage('vaccineForecast.targetYear'),
-            accessor: 'targetYear'
-        },
-        {
-            Header: formatMessage('vaccineForecast.status'),
-            accessor: 'status',
-            Cell: ({ value }) => formatMessage(`vaccineForecast.status.${value}`)
-        },
-        {
-            Header: formatMessage('vaccineForecast.actions'),
-            accessor: 'id',
-            Cell: ({ value }) => (
-                <button type='button' className='primary' onClick={() => onView(value)}>
-                    {formatMessage('vaccineForecast.view')}
-                </button>
-            )
-        }
-    ], [showProgram]);
+    const columns = useMemo(() => forecastListColumns({ formatMessage, onView, showProgram }), [showProgram]);
 
     return (
         <Table
