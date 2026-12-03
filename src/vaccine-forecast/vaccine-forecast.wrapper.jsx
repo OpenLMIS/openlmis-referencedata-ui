@@ -17,6 +17,13 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import ForecastListPage from './components/ForecastListPage';
+import ForecastApprovalPage from './components/ForecastApprovalPage';
+
+const PAGES = {
+    list: ForecastListPage,
+    approval: ForecastApprovalPage
+};
 
 (function() {
     'use strict';
@@ -29,12 +36,14 @@ import 'react-toastify/dist/ReactToastify.css';
 
     function vaccineForecast(loadingModalService, $stateParams) {
         return {
-            template: '<div class="vaccine-forecast"></div>',
+            // admin-buq's form and modal styles are reused by class name.
+            template: '<div class="vaccine-forecast admin-buq"></div>',
             replace: true,
             link: function(scope, element, attributes) {
+                const Page = PAGES[attributes.page];
                 ReactDOM.render(
                     <>
-                        <div className='page-responsive' data-page={attributes.page} data-id={$stateParams.id} />
+                        <Page loadingModalService={loadingModalService} stateParams={$stateParams} />
                         <ToastContainer theme='colored' />
                     </>,
                     element[0]
