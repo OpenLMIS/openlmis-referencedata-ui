@@ -1,0 +1,83 @@
+.vaccine-forecast .vaccine-forecast-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1em;
+    margin-bottom: 1em;
+
+    .vaccine-forecast-prepare {
+        @include margin-left(auto);
+    }
+}
+
+.vaccine-forecast .vaccine-forecast-filter,
+.vaccine-forecast .vaccine-forecast-field {
+    display: flex;
+    flex-direction: column;
+
+    label {
+        margin: 0;
+        font-weight: bold;
+    }
+}
+
+.vaccine-forecast .vaccine-forecast-field {
+    margin: 0 1em 1em;
+}
+
+.vaccine-forecast .vaccine-forecast-hint {
+    margin: 0.25em 0 0;
+    font-size: 0.9em;
+}
+
+.vaccine-forecast .vaccine-forecast-summary {
+    display: grid;
+    grid-template-columns: max-content auto;
+    gap: 0.25em 1em;
+
+    dt {
+        font-weight: bold;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.vaccine-forecast .vaccine-forecast-notice {
+    border-left: 0.25em solid #f0ad4e;
+    padding-left: 0.5em;
+    margin-bottom: 1em;
+}
+
+.vaccine-forecast .vaccine-forecast-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5em;
+    margin-top: 1em;
+}
+
+.vaccine-forecast .vaccine-forecast-reason {
+    font-weight: normal;
+
+    input {
+        @include margin-right(0.5em);
+    }
+}
+
+.vaccine-forecast .vaccine-forecast-rejection {
+    @include margin-left(1.5em);
+}
+
+.vaccine-forecast .vaccine-forecast-actions .vaccine-forecast-back {
+    @include margin-right(auto);
+}
+
+.vaccine-forecast .vaccine-forecast-rejected {
+    border-left-color: #a94442;
+
+    p {
+        margin: 0;
+        font-weight: bold;
+    }
+}
