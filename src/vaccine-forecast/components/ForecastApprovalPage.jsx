@@ -13,7 +13,7 @@
  * http://www.gnu.org/licenses.  For additional information contact info@OpenLMIS.org. 
  */
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import ForecastTable from './ForecastTable';
 import useAngularServices from './useAngularServices';
 import { useApprovalList, useForecastReferenceData } from '../hooks/useForecastLists';
@@ -22,6 +22,10 @@ const ForecastApprovalPage = ({ loadingModalService, stateParams }) => {
     const services = useAngularServices();
     const { formatMessage, $state, $filter } = services;
     const referenceData = useForecastReferenceData(services);
+    const view = useCallback(
+        (id) => $state.go('openlmis.vaccineForecasting.forecast', { id, from: 'approval' }),
+        []
+    );
     const approval = useApprovalList({
         ...services, loadingModalService, referenceData, initialProgramId: stateParams.programId
     });
@@ -50,7 +54,7 @@ const ForecastApprovalPage = ({ loadingModalService, stateParams }) => {
             {approval.programId && <ForecastTable
                 forecasts={approval.forecasts}
                 showProgram={false}
-                onView={(id) => $state.go('openlmis.vaccineForecasting.forecast', { id, from: 'approval' })}
+                onView={view}
                 formatDate={(date) => $filter('openlmisDatetime')(date)}
                 formatMessage={formatMessage}
             />}
