@@ -20,7 +20,7 @@ import { forecastListColumns } from './forecastColumns';
 const ForecastTable = ({ forecasts, onView, formatDate, formatMessage, showProgram = true }) => {
     const columns = useMemo(
         () => forecastListColumns({ formatMessage, onView, formatDate, showProgram }),
-        [showProgram]
+        [showProgram, onView]
     );
 
     return (

@@ -13,7 +13,7 @@
  * http://www.gnu.org/licenses.  For additional information contact info@OpenLMIS.org. 
  */
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import Modal from '../../react-components/modals/Modal';
 import ForecastFilters from './ForecastFilters';
 import ForecastTable from './ForecastTable';
@@ -30,6 +30,10 @@ const ForecastListPage = ({ loadingModalService, stateParams }) => {
         ...services, loadingModalService, referenceData, initialFilters: stateParams.filters
     });
     const prepare = usePrepareForecast({ ...services, loadingModalService, referenceData });
+    const view = useCallback(
+        (id) => $state.go('openlmis.vaccineForecasting.forecast', { id, filters: list.filters }),
+        [list.filters]
+    );
 
     return (
         <div className='page-responsive'>
@@ -42,7 +46,7 @@ const ForecastListPage = ({ loadingModalService, stateParams }) => {
             />
             <ForecastTable
                 forecasts={list.forecasts}
-                onView={(id) => $state.go('openlmis.vaccineForecasting.forecast', { id, filters: list.filters })}
+                onView={view}
                 formatDate={(date) => $filter('openlmisDatetime')(date)}
                 formatMessage={formatMessage}
             />
