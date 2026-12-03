@@ -14,7 +14,7 @@
  */
 
 import React, { useMemo } from 'react';
-import Table from '../../react-components/table/table';
+import TableNoPagination from '../../react-components/table/table-no-pagination';
 import Modal from '../../react-components/modals/Modal';
 import ForecastActions from './ForecastActions';
 import ForecastStatusHistory from './ForecastStatusHistory';
@@ -43,7 +43,8 @@ const ForecastDetailPage = ({ loadingModalService, stateParams }) => {
     const vaccines = useMemo(() => vaccineColumns(formatMessage), []);
     const supplies = useMemo(() => supplyColumns(formatMessage), []);
 
-    if (!detail.forecast) {
+    // Shown once the names and the user's rights are in, so the title and actions don't change under the user.
+    if (!detail.forecast || !referenceData.loaded) {
         return null;
     }
 
@@ -57,9 +58,9 @@ const ForecastDetailPage = ({ loadingModalService, stateParams }) => {
                 formatMessage={formatMessage}
             />
             <h3>{formatMessage('vaccineForecast.vaccines')}</h3>
-            <Table columns={vaccines} data={detail.vaccines} displayPagination={false} />
+            <TableNoPagination columns={vaccines} data={detail.vaccines} />
             <h3>{formatMessage('vaccineForecast.supplies')}</h3>
-            <Table columns={supplies} data={detail.supplies} displayPagination={false} />
+            <TableNoPagination columns={supplies} data={detail.supplies} />
             <ForecastStatusHistory
                 history={detail.history}
                 formatDate={(date) => $filter('openlmisDatetime')(date)}
