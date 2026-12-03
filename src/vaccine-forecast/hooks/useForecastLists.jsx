@@ -53,8 +53,8 @@ export const useForecastReferenceData = ({ $q, facilityService, programService, 
     return data;
 };
 
-// Names are attached when shown, not when loaded, so a list that arrives before the facilities and
-// programs still gets their names once they are in.
+// Named here rather than on arrival, so a list that arrives before the facilities and programs is
+// named once they are in.
 const useNamedSorted = (found, referenceData) => {
     const facilitiesById = useMemo(() => indexById(referenceData.facilities), [referenceData.facilities]);
     const programsById = useMemo(() => indexById(referenceData.programs), [referenceData.programs]);
@@ -72,9 +72,10 @@ const useNamedSorted = (found, referenceData) => {
  * The forecast search: filters limited to the facilities and programs of the user's forecast
  * rights, and the result, newest year first. The first search runs once the reference data is in.
  */
-export const useForecastList = ({ forecastService, loadingModalService, referenceData }) => {
-    const [filters, setFilters] = useState(EMPTY_FILTERS);
+export const useForecastList = ({ forecastService, loadingModalService, referenceData, initialFilters }) => {
+    const [filters, setFilters] = useState(initialFilters || EMPTY_FILTERS);
     const [found, setFound] = useState([]);
+    const latestSearch = useRef(0);
     const forecasts = useNamedSorted(found, referenceData);
 
     const facilities = useMemo(
@@ -87,9 +88,15 @@ export const useForecastList = ({ forecastService, loadingModalService, referenc
     );
 
     const search = () => {
+        latestSearch.current += 1;
+        const request = latestSearch.current;
         loadingModalService.open();
         return forecastService.search(filters)
-            .then(setFound)
+            .then((answer) => {
+                if (request === latestSearch.current) {
+                    setFound(answer);
+                }
+            })
             .finally(() => loadingModalService.close());
     };
 
@@ -142,5 +149,5 @@ export const useApprovalList = ({ forecastService, loadingModalService, referenc
             .finally(() => loadingModalService.close());
     }, [programId]);
 
-    return { programs, programId, setProgramId, forecasts };
+    return { programs, programId, setProgramId, forecasts, loaded: referenceData.loaded };
 };

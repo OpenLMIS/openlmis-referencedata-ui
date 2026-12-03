@@ -39,11 +39,13 @@ const uniqueOrderableIds = (forecast) => [...new Set((forecast.lineItems || []).
  * the approval list goes back to it.
  */
 const useForecastDetail = ({
-    id, productsWithoutSetting, from, forecastService, loadingModalService, referenceData, $state, formatMessage
+    id, productsWithoutSetting, from, filters, forecastService, loadingModalService, referenceData, $state,
+    formatMessage
 }) => {
     const [forecast, setForecast] = useState(null);
     const [orderablesById, setOrderablesById] = useState({});
     const [allReasons, setAllReasons] = useState([]);
+    const [reasonsSettled, setReasonsSettled] = useState(false);
     const [rejectionValues, setRejectionValues] = useState(null);
     const [rejectionErrors, setRejectionErrors] = useState({});
     const [rejectionFormError, setRejectionFormError] = useState(null);
@@ -71,7 +73,9 @@ const useForecastDetail = ({
 
     useEffect(() => {
         if (needsReasons && !allReasons.length) {
-            forecastService.getRejectionReasons().then(setAllReasons);
+            forecastService.getRejectionReasons()
+                .then(setAllReasons)
+                .finally(() => setReasonsSettled(true));
         }
     }, [needsReasons]);
 
@@ -90,9 +94,10 @@ const useForecastDetail = ({
     const leaveWithToast = (stateName, params, messageKey) => $state.go(stateName, params)
         .then(() => toast.success(formatMessage(messageKey)));
 
-    // The newest rejection, shown at the top while the forecast is still rejected.
+    // The newest rejection, shown at the top while the forecast is still rejected, once the reason
+    // names are in (or have failed to load, which leaves their ids).
     const latestRejection = useMemo(() => {
-        const rejections = forecast && forecast.status === 'REJECTED'
+        const rejections = forecast && forecast.status === 'REJECTED' && reasonsSettled
             ? history.filter((change) => change.rejection)
             : [];
         if (!rejections.length) {
@@ -100,11 +105,13 @@ const useForecastDetail = ({
         }
         const latest = rejections[rejections.length - 1];
         return { occurredDate: latest.occurredDate, ...latest.rejection };
-    }, [forecast, history]);
+    }, [forecast, history, reasonsSettled]);
+
+    const listParams = { filters: filters || null };
 
     const back = () => (from === 'approval'
         ? $state.go('openlmis.vaccineForecasting.approval', { programId: forecast.programId })
-        : $state.go('openlmis.vaccineForecasting.forecasts', {}));
+        : $state.go('openlmis.vaccineForecasting.forecasts', listParams));
 
     const finish = (action, updated) => {
         setForecast(updated);
@@ -179,7 +186,7 @@ const useForecastDetail = ({
             // After a delete the page is left, so only a refused delete closes the dialog here.
             forecastService.remove(id)
                 .then(
-                    () => leaveWithToast('openlmis.vaccineForecasting.forecasts', {}, 'vaccineForecast.delete.done'),
+                    () => leaveWithToast('openlmis.vaccineForecasting.forecasts', listParams, 'vaccineForecast.delete.done'),
                     () => setDeleting(false)
                 )
                 .finally(() => loadingModalService.close());

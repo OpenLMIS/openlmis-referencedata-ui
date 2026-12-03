@@ -22,11 +22,13 @@ import useAngularServices from './useAngularServices';
 import { useForecastList, useForecastReferenceData } from '../hooks/useForecastLists';
 import usePrepareForecast from '../hooks/usePrepareForecast';
 
-const ForecastListPage = ({ loadingModalService }) => {
+const ForecastListPage = ({ loadingModalService, stateParams }) => {
     const services = useAngularServices();
     const { formatMessage, $state, $filter } = services;
     const referenceData = useForecastReferenceData(services);
-    const list = useForecastList({ ...services, loadingModalService, referenceData });
+    const list = useForecastList({
+        ...services, loadingModalService, referenceData, initialFilters: stateParams.filters
+    });
     const prepare = usePrepareForecast({ ...services, loadingModalService, referenceData });
 
     return (
@@ -40,7 +42,7 @@ const ForecastListPage = ({ loadingModalService }) => {
             />
             <ForecastTable
                 forecasts={list.forecasts}
-                onView={(id) => $state.go('openlmis.vaccineForecasting.forecast', { id })}
+                onView={(id) => $state.go('openlmis.vaccineForecasting.forecast', { id, filters: list.filters })}
                 formatDate={(date) => $filter('openlmisDatetime')(date)}
                 formatMessage={formatMessage}
             />

@@ -37,7 +37,8 @@ const ForecastDetailPage = ({ loadingModalService, stateParams }) => {
         referenceData,
         id: stateParams.id,
         productsWithoutSetting: stateParams.productsWithoutSetting,
-        from: stateParams.from
+        from: stateParams.from,
+        filters: stateParams.filters
     });
     const prepare = usePrepareForecast({ ...services, loadingModalService, referenceData });
     const vaccines = useMemo(() => vaccineColumns(formatMessage), []);

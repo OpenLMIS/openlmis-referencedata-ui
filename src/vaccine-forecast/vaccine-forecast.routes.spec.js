@@ -64,6 +64,12 @@ describe('vaccine forecast routes', function() {
             expect(this.state.accessRights).toEqual(ALL_FORECAST_RIGHTS);
         });
 
+        it('should take the filters to start from as a non-URL parameter', function() {
+            expect(this.state.params).toEqual({
+                filters: null
+            });
+        });
+
         it('should render the list page without resolving anything', function() {
             expect(this.state.views['@'].templateUrl).toEqual('vaccine-forecast/vaccine-forecast-list.html');
             expect(this.state.resolve).toBeUndefined();
@@ -105,7 +111,7 @@ describe('vaccine forecast routes', function() {
         });
 
         it('should not be shown in navigation', function() {
-            expect(this.state.url).toEqual('/forecasts/:id');
+            expect(this.state.url).toEqual('/forecasts/:id?from');
             expect(this.state.showInNavigation).toBeFalsy();
         });
 
@@ -113,11 +119,18 @@ describe('vaccine forecast routes', function() {
             expect(this.state.accessRights).toEqual(ALL_FORECAST_RIGHTS);
         });
 
-        it('should take the products without a setting and the origin as non-URL parameters', function() {
+        it('should take the products without a setting and the list filters as non-URL parameters', function() {
             expect(this.state.params).toEqual({
                 productsWithoutSetting: null,
-                from: null
+                filters: null
             });
+        });
+
+        it('should keep where it was opened from in the URL, so that a reload keeps it', function() {
+            expect(this.$state.href('openlmis.vaccineForecasting.forecast', {
+                id: 'f1',
+                from: 'approval'
+            })).toEqual('#!/vaccine-forecasting/forecasts/f1?from=approval');
         });
 
         it('should render the detail page without resolving anything', function() {

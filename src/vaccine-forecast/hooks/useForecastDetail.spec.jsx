@@ -50,6 +50,7 @@ describe('useForecastDetail', function() {
                 id: 'forecast-id',
                 productsWithoutSetting: null,
                 from: null,
+                filters: null,
                 forecastService: forecastService,
                 loadingModalService: loadingModalService,
                 referenceData: referenceData,
@@ -332,14 +333,23 @@ describe('useForecastDetail', function() {
 
     describe('back', function() {
 
-        it('should go back to the forecast list', function() {
+        it('should go back to the forecast list on the filters it was opened with', function() {
+            props.filters = {
+                programId: 'epi',
+                status: ['DRAFT']
+            };
             render();
 
             run(function() {
                 current.back();
             });
 
-            expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.forecasts', {});
+            expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.forecasts', {
+                filters: {
+                    programId: 'epi',
+                    status: ['DRAFT']
+                }
+            });
         });
 
         it('should go back to the approval list on the program of the forecast when opened from there', function() {
@@ -363,18 +373,18 @@ describe('useForecastDetail', function() {
                 statusChanges: [
                     {
                         status: 'REJECTED',
-                        occurredDate: '2027-01-02T10:00:00Z',
-                        rejection: {
-                            rejectionReasonIds: ['r1'],
-                            generalComments: 'Older'
-                        }
-                    },
-                    {
-                        status: 'REJECTED',
                         occurredDate: '2027-01-05T10:00:00Z',
                         rejection: {
                             rejectionReasonIds: ['r1'],
                             generalComments: 'Wrong catchment'
+                        }
+                    },
+                    {
+                        status: 'REJECTED',
+                        occurredDate: '2027-01-02T10:00:00Z',
+                        rejection: {
+                            rejectionReasonIds: ['r1'],
+                            generalComments: 'Older'
                         }
                     },
                     {
@@ -395,6 +405,39 @@ describe('useForecastDetail', function() {
                 reasons: ['incorrect form'],
                 generalComments: 'Wrong catchment'
             });
+        });
+
+        it('should wait for the reason names before giving the rejection', function() {
+            var reasons = $q.defer();
+            forecastService.getRejectionReasons.andReturn(reasons.promise);
+            forecastService.get.andReturn($q.resolve(rejected('REJECTED')));
+
+            render();
+
+            expect(current.latestRejection).toBeNull();
+
+            reasons.resolve([{
+                id: 'r1',
+                name: 'incorrect form',
+                active: true,
+                rejectionReasonCategory: {
+                    code: 'BUQ'
+                }
+            }]);
+            flush();
+
+            expect(current.latestRejection.reasons).toEqual(['incorrect form']);
+        });
+
+        it('should give the rejection with the reason ids when the names cannot be loaded', function() {
+            forecastService.getRejectionReasons.andReturn($q.reject({
+                status: 404
+            }));
+            forecastService.get.andReturn($q.resolve(rejected('REJECTED')));
+
+            render();
+
+            expect(current.latestRejection.reasons).toEqual(['r1']);
         });
 
         it('should give none once the forecast has moved on', function() {
@@ -550,7 +593,9 @@ describe('useForecastDetail', function() {
             });
 
             expect(forecastService.remove).toHaveBeenCalledWith('forecast-id');
-            expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.forecasts', {});
+            expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.forecasts', {
+                filters: null
+            });
             expect(toast.success).toHaveBeenCalledWith('vaccineForecast.delete.done');
         });
 
