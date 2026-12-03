@@ -68,3 +68,16 @@
 .vaccine-forecast .vaccine-forecast-rejection {
     @include margin-left(1.5em);
 }
+
+.vaccine-forecast .vaccine-forecast-actions .vaccine-forecast-back {
+    @include margin-right(auto);
+}
+
+.vaccine-forecast .vaccine-forecast-rejected {
+    border-left-color: #a94442;
+
+    p {
+        margin: 0;
+        font-weight: bold;
+    }
+}

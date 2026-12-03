@@ -90,6 +90,22 @@ const useForecastDetail = ({
     const leaveWithToast = (stateName, params, messageKey) => $state.go(stateName, params)
         .then(() => toast.success(formatMessage(messageKey)));
 
+    // The newest rejection, shown at the top while the forecast is still rejected.
+    const latestRejection = useMemo(() => {
+        const rejections = forecast && forecast.status === 'REJECTED'
+            ? history.filter((change) => change.rejection)
+            : [];
+        if (!rejections.length) {
+            return null;
+        }
+        const latest = rejections[rejections.length - 1];
+        return { occurredDate: latest.occurredDate, ...latest.rejection };
+    }, [forecast, history]);
+
+    const back = () => (from === 'approval'
+        ? $state.go('openlmis.vaccineForecasting.approval', { programId: forecast.programId })
+        : $state.go('openlmis.vaccineForecasting.forecasts', {}));
+
     const finish = (action, updated) => {
         setForecast(updated);
         const messageKey = `vaccineForecast.${action}.done`;
@@ -185,7 +201,9 @@ const useForecastDetail = ({
         supplies: lineItems.supplies,
         productsWithoutSetting: productsWithoutSetting || [],
         history,
+        latestRejection,
         actions,
+        back,
         reasons,
         run,
         rejection,

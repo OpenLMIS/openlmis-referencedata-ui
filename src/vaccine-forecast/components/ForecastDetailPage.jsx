@@ -48,6 +48,8 @@ const ForecastDetailPage = ({ loadingModalService, stateParams }) => {
         return null;
     }
 
+    const formatDate = (date) => $filter('openlmisDatetime')(date);
+
     return (
         <div className='page-responsive'>
             <ForecastSummary
@@ -55,6 +57,8 @@ const ForecastDetailPage = ({ loadingModalService, stateParams }) => {
                 facilityName={detail.facilityName}
                 programName={detail.programName}
                 productsWithoutSetting={detail.productsWithoutSetting}
+                rejection={detail.latestRejection}
+                formatDate={formatDate}
                 formatMessage={formatMessage}
             />
             <h3>{formatMessage('vaccineForecast.vaccines')}</h3>
@@ -63,11 +67,12 @@ const ForecastDetailPage = ({ loadingModalService, stateParams }) => {
             <TableNoPagination columns={supplies} data={detail.supplies} />
             <ForecastStatusHistory
                 history={detail.history}
-                formatDate={(date) => $filter('openlmisDatetime')(date)}
+                formatDate={formatDate}
                 formatMessage={formatMessage}
             />
             <ForecastActions
                 actions={detail.actions}
+                onBack={detail.back}
                 onDelete={detail.deletion.open}
                 onPrepare={() => prepare.open(detail.forecast)}
                 onReject={detail.rejection.open}

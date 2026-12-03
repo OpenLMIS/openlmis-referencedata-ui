@@ -18,11 +18,14 @@ import React from 'react';
 const TRANSITIONS = ['submit', 'authorize', 'approve'];
 
 /**
- * A button for each action offered: delete, prepare again and reject open their dialogs; submit,
- * authorize and approve run at once.
+ * Back to the list the forecast was opened from, then a button for each action offered: delete,
+ * prepare again and reject open their dialogs; submit, authorize and approve run at once.
  */
-const ForecastActions = ({ actions, onDelete, onPrepare, onReject, onTransition, formatMessage }) => (
+const ForecastActions = ({ actions, onBack, onDelete, onPrepare, onReject, onTransition, formatMessage }) => (
     <div className='vaccine-forecast-actions'>
+        <button type='button' className='vaccine-forecast-back' onClick={onBack}>
+            {formatMessage('vaccineForecast.back')}
+        </button>
         {actions.includes('delete') &&
             <button type='button' className='danger' onClick={onDelete}>
                 {formatMessage('vaccineForecast.delete')}

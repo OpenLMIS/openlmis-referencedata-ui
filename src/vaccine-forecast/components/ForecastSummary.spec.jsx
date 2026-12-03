@@ -63,6 +63,37 @@ describe('ForecastSummary', function() {
         })).toEqual(['vaccineForecast.status.DRAFT', '12000']);
 
         expect(container.querySelector('.vaccine-forecast-notice')).toBeNull();
+        expect(container.querySelector('.vaccine-forecast-rejected')).toBeNull();
+    });
+
+    it('should show the latest rejection, with its reasons and comment', function() {
+        render(<ForecastSummary forecast={forecast} facilityName='Lurio' programName='EPI'
+            productsWithoutSetting={[]} rejection={{
+                occurredDate: 'd1',
+                reasons: ['incorrect form', 'wrong year'],
+                generalComments: 'Wrong catchment'
+            }} formatDate={function(date) {
+                return 'on ' + date;
+            }} formatMessage={formatMessage} />);
+
+        expect(container.querySelector('.vaccine-forecast-rejected').textContent)
+            .toEqual('vaccineForecast.rejected{"date":"on d1"}' +
+                'vaccineForecast.reject.reasons: incorrect form, wrong year' +
+                'vaccineForecast.reject.comments: Wrong catchment');
+    });
+
+    it('should show the latest rejection without a comment line when there is none', function() {
+        render(<ForecastSummary forecast={forecast} facilityName='Lurio' programName='EPI'
+            productsWithoutSetting={[]} rejection={{
+                occurredDate: 'd1',
+                reasons: ['incorrect form'],
+                generalComments: ''
+            }} formatDate={function(date) {
+                return 'on ' + date;
+            }} formatMessage={formatMessage} />);
+
+        expect(container.querySelector('.vaccine-forecast-rejected').textContent)
+            .toEqual('vaccineForecast.rejected{"date":"on d1"}vaccineForecast.reject.reasons: incorrect form');
     });
 
     it('should list the products left out for lack of a setting', function() {

@@ -31,7 +31,9 @@ const ForecastApprovalPage = ({ loadingModalService, stateParams }) => {
             <h2>{formatMessage('vaccineForecast.approval.label')}</h2>
             <div className='vaccine-forecast-filters'>
                 <div className='vaccine-forecast-filter'>
-                    <label htmlFor='vaccineForecastApprovalProgram'>{formatMessage('vaccineForecast.programId')}</label>
+                    <label htmlFor='vaccineForecastApprovalProgram' className='is-required'>
+                        {formatMessage('vaccineForecast.programId')}
+                    </label>
                     <select
                         id='vaccineForecastApprovalProgram'
                         value={approval.programId}
@@ -44,13 +46,14 @@ const ForecastApprovalPage = ({ loadingModalService, stateParams }) => {
                     </select>
                 </div>
             </div>
-            <ForecastTable
+            {!approval.programId && <p>{formatMessage('vaccineForecast.approval.selectProgram')}</p>}
+            {approval.programId && <ForecastTable
                 forecasts={approval.forecasts}
                 showProgram={false}
                 onView={(id) => $state.go('openlmis.vaccineForecasting.forecast', { id, from: 'approval' })}
                 formatDate={(date) => $filter('openlmisDatetime')(date)}
                 formatMessage={formatMessage}
-            />
+            />}
         </div>
     );
 };

@@ -271,6 +271,21 @@ describe('useForecastLists', function() {
             expect(current.forecasts[0].facilityName).toEqual('Lurio');
         });
 
+        it('should choose the only program the user approves in', function() {
+            loadPermissions.andReturn($q.resolve([{
+                right: 'VACCINE_FORECAST_APPROVE',
+                facilityId: 'd001',
+                programId: 'epi'
+            }]));
+            forecastService.getForApproval.andReturn($q.resolve([]));
+
+            render(ApprovalHarness);
+            flush();
+
+            expect(current.programId).toEqual('epi');
+            expect(forecastService.getForApproval).toHaveBeenCalledWith('epi');
+        });
+
         it('should start on the program it was given, as after an approval', function() {
             forecastService.getForApproval.andReturn($q.resolve([{
                 id: 'f',

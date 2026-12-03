@@ -63,8 +63,9 @@ describe('ForecastActions', function() {
     var handlers;
 
     function renderActions(actions) {
-        render(<ForecastActions actions={actions} onDelete={handlers.onDelete} onPrepare={handlers.onPrepare}
-            onReject={handlers.onReject} onTransition={handlers.onTransition} formatMessage={formatMessage} />);
+        render(<ForecastActions actions={actions} onBack={handlers.onBack} onDelete={handlers.onDelete}
+            onPrepare={handlers.onPrepare} onReject={handlers.onReject} onTransition={handlers.onTransition}
+            formatMessage={formatMessage} />);
     }
 
     function labels() {
@@ -74,17 +75,26 @@ describe('ForecastActions', function() {
     }
 
     beforeEach(function() {
-        handlers = jasmine.createSpyObj('handlers', ['onDelete', 'onPrepare', 'onReject', 'onTransition']);
+        handlers = jasmine.createSpyObj('handlers', ['onBack', 'onDelete', 'onPrepare', 'onReject', 'onTransition']);
     });
 
-    it('should show a button for each action offered, and none otherwise', function() {
+    it('should show Back first, then a button for each action offered', function() {
         renderActions(['prepare', 'submit', 'delete']);
 
-        expect(labels()).toEqual(['vaccineForecast.delete', 'vaccineForecast.prepareAgain', 'vaccineForecast.submit']);
+        expect(labels()).toEqual(['vaccineForecast.back', 'vaccineForecast.delete', 'vaccineForecast.prepareAgain',
+            'vaccineForecast.submit']);
 
         renderActions([]);
 
-        expect(labels()).toEqual([]);
+        expect(labels()).toEqual(['vaccineForecast.back']);
+    });
+
+    it('should go back', function() {
+        renderActions([]);
+
+        click(button('vaccineForecast.back'));
+
+        expect(handlers.onBack).toHaveBeenCalled();
     });
 
     it('should open the dialogs for delete, prepare again and reject', function() {

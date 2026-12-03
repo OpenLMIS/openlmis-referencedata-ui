@@ -62,5 +62,8 @@
     "vaccineForecast.delete": "Delete",
     "vaccineForecast.delete.done": "The forecast has been deleted.",
     "vaccineForecast.delete.confirm": "Delete this draft forecast?",
-    "vaccineForecast.modified": "Last modified"
+    "vaccineForecast.modified": "Last modified",
+    "vaccineForecast.back": "Back",
+    "vaccineForecast.approval.selectProgram": "Select a program to see the forecasts waiting for approval.",
+    "vaccineForecast.rejected": "This forecast was rejected on ${date}."
 }
