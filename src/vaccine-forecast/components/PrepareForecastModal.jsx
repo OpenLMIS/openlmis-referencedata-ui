@@ -30,9 +30,10 @@ const Field = ({ name, labelKey, required, hintKey, prepare, formatMessage, chil
     </div>
 );
 
-const Select = ({ name, options, prepare, formatMessage }) => (
+const Select = ({ name, options, prepare, formatMessage, disabled }) => (
     <select
         id={`vaccineForecastPrepare-${name}`}
+        disabled={disabled}
         value={prepare.values[name]}
         onChange={(event) => prepare.change(name, event.target.value)}
     >
@@ -42,9 +43,10 @@ const Select = ({ name, options, prepare, formatMessage }) => (
 );
 
 // Numbers are typed as text, so that "1,5" reaches the validator instead of being dropped by the browser.
-const NumberInput = ({ name, prepare }) => (
+const NumberInput = ({ name, prepare, disabled }) => (
     <input
         id={`vaccineForecastPrepare-${name}`}
+        disabled={disabled}
         className={`text-field ${prepare.errors[name] ? 'invalid-field' : ''}`}
         value={prepare.values[name]}
         inputMode='numeric'
@@ -53,9 +55,10 @@ const NumberInput = ({ name, prepare }) => (
 );
 
 /**
- * The prepare form: facility, program, target year and an optional catchment population.
+ * The prepare form: facility, program, target year and an optional catchment population. Preparing a
+ * shown forecast again (`fixed`) leaves only the catchment population to change.
  */
-const PrepareForecastModal = ({ prepare, formatMessage }) => {
+const PrepareForecastModal = ({ prepare, formatMessage, fixed = false }) => {
     const fieldProps = { prepare, formatMessage };
     return (
         <div className='page-container'>
@@ -65,13 +68,13 @@ const PrepareForecastModal = ({ prepare, formatMessage }) => {
             <div className='page-content element-create-form'>
                 {prepare.formError && <p className='invalid-name'>{prepare.formError}</p>}
                 <Field name='facilityId' labelKey='vaccineForecast.facility' required {...fieldProps}>
-                    <Select name='facilityId' options={prepare.facilities} {...fieldProps} />
+                    <Select name='facilityId' options={prepare.facilities} disabled={fixed} {...fieldProps} />
                 </Field>
                 <Field name='programId' labelKey='vaccineForecast.program' required {...fieldProps}>
-                    <Select name='programId' options={prepare.programs} {...fieldProps} />
+                    <Select name='programId' options={prepare.programs} disabled={fixed} {...fieldProps} />
                 </Field>
                 <Field name='targetYear' labelKey='vaccineForecast.targetYear' required {...fieldProps}>
-                    <NumberInput name='targetYear' prepare={prepare} />
+                    <NumberInput name='targetYear' prepare={prepare} disabled={fixed} />
                 </Field>
                 <Field
                     name='catchmentPopulation'
