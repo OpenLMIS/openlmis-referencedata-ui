@@ -86,6 +86,12 @@ describe('vaccine forecast routes', function() {
             expect(this.state.accessRights).toEqual(['VACCINE_FORECAST_APPROVE']);
         });
 
+        it('should take the program to show as a non-URL parameter', function() {
+            expect(this.state.params).toEqual({
+                programId: null
+            });
+        });
+
         it('should render the approval page without resolving anything', function() {
             expect(this.state.views['@'].templateUrl).toEqual('vaccine-forecast/vaccine-forecast-approval.html');
             expect(this.state.resolve).toBeUndefined();

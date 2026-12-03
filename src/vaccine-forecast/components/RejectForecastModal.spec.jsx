@@ -131,6 +131,15 @@ describe('RejectForecastModal', function() {
         expect(errors()).toEqual(['vaccineForecast.error.reasonRequired']);
     });
 
+    it('should show a refusal of the whole form above it', function() {
+        rejection.formError = 'The forecast is APPROVED';
+
+        render(<RejectForecastModal rejection={rejection} reasons={reasons} formatMessage={formatMessage} />);
+
+        expect(container.querySelector('.page-content > .invalid-name').textContent)
+            .toEqual('The forecast is APPROVED');
+    });
+
     it('should reject and cancel', function() {
         render(<RejectForecastModal rejection={rejection} reasons={reasons} formatMessage={formatMessage} />);
 

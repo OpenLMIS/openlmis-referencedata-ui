@@ -101,11 +101,12 @@ export const useForecastList = ({ forecastService, loadingModalService, referenc
 };
 
 /**
- * The forecasts waiting for the user's approval in one program. An answer for a program that is
- * no longer chosen is dropped.
+ * The forecasts waiting for the user's approval in one program, starting on the program given (the
+ * one of a forecast just approved or rejected). An answer for a program that is no longer chosen is
+ * dropped.
  */
-export const useApprovalList = ({ forecastService, loadingModalService, referenceData }) => {
-    const [programId, setProgramId] = useState('');
+export const useApprovalList = ({ forecastService, loadingModalService, referenceData, initialProgramId }) => {
+    const [programId, setProgramId] = useState(initialProgramId || '');
     const [forecasts, setForecasts] = useState([]);
     const requested = useRef('');
     const named = useNamed(referenceData);

@@ -61,6 +61,9 @@
             priority: 1,
             isOffline: false,
             accessRights: [VACCINE_FORECAST_RIGHTS.VACCINE_FORECAST_APPROVE],
+            params: {
+                programId: null
+            },
             views: {
                 '@': {
                     templateUrl: 'vaccine-forecast/vaccine-forecast-approval.html'

@@ -38,9 +38,9 @@ describe('useForecastLists', function() {
     }
 
     // The reference data arrives in one digest, and the first search it starts in the next.
-    function render(Harness) {
+    function render(Harness, props) {
         act(function() {
-            ReactDOM.render(<Harness />, container);
+            ReactDOM.render(<Harness {...props} />, container);
         });
         flush();
         flush();
@@ -65,10 +65,11 @@ describe('useForecastLists', function() {
         return null;
     }
 
-    function ApprovalHarness() {
+    function ApprovalHarness(props) {
         var referenceData = useForecastReferenceData(services());
         current = useApprovalList(angular.extend(services(), {
-            referenceData: referenceData
+            referenceData: referenceData,
+            initialProgramId: props.initialProgramId
         }));
         return null;
     }
@@ -268,6 +269,21 @@ describe('useForecastLists', function() {
             expect(forecastService.getForApproval).toHaveBeenCalledWith('epi');
             expect(current.programId).toEqual('epi');
             expect(current.forecasts[0].facilityName).toEqual('Lurio');
+        });
+
+        it('should start on the program it was given, as after an approval', function() {
+            forecastService.getForApproval.andReturn($q.resolve([{
+                id: 'f',
+                facilityId: 'n007'
+            }]));
+
+            render(ApprovalHarness, {
+                initialProgramId: 'epi'
+            });
+
+            expect(current.programId).toEqual('epi');
+            expect(forecastService.getForApproval).toHaveBeenCalledWith('epi');
+            expect(current.forecasts.length).toBe(1);
         });
 
         it('should drop the answer for a program that is no longer chosen', function() {
