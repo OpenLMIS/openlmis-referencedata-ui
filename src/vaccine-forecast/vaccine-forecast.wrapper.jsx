@@ -19,10 +19,12 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import ForecastListPage from './components/ForecastListPage';
 import ForecastApprovalPage from './components/ForecastApprovalPage';
+import ForecastDetailPage from './components/ForecastDetailPage';
 
 const PAGES = {
     list: ForecastListPage,
-    approval: ForecastApprovalPage
+    approval: ForecastApprovalPage,
+    detail: ForecastDetailPage
 };
 
 (function() {

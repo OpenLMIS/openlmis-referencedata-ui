@@ -139,6 +139,41 @@ describe('usePrepareForecast', function() {
         });
     });
 
+    it('should open on the values of a forecast to prepare again', function() {
+        run(function() {
+            current.open({
+                facilityId: 'n007',
+                programId: 'epi',
+                targetYear: 2026,
+                catchmentPopulation: 12000
+            });
+        });
+
+        expect(current.values).toEqual({
+            facilityId: 'n007',
+            programId: 'epi',
+            targetYear: '2026',
+            catchmentPopulation: '12000'
+        });
+
+        expect(current.programs.map(function(program) {
+            return program.id;
+        })).toEqual(['epi']);
+    });
+
+    it('should open with an empty catchment for a forecast without one', function() {
+        run(function() {
+            current.open({
+                facilityId: 'n007',
+                programId: 'epi',
+                targetYear: 2026,
+                catchmentPopulation: null
+            });
+        });
+
+        expect(current.values.catchmentPopulation).toEqual('');
+    });
+
     it('should offer the facilities of the prepare right, and the programs of the chosen facility', function() {
         run(function() {
             current.open();
@@ -225,6 +260,8 @@ describe('usePrepareForecast', function() {
         expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.forecast', {
             id: 'forecast-id',
             productsWithoutSetting: withoutSetting
+        }, {
+            reload: true
         });
 
         expect(current.values).toBeNull();

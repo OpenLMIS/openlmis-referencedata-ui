@@ -29,3 +29,42 @@
     margin: 0.25em 0 0;
     font-size: 0.9em;
 }
+
+.vaccine-forecast .vaccine-forecast-summary {
+    display: grid;
+    grid-template-columns: max-content auto;
+    gap: 0.25em 1em;
+
+    dt {
+        font-weight: bold;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.vaccine-forecast .vaccine-forecast-notice {
+    border-left: 0.25em solid #f0ad4e;
+    padding-left: 0.5em;
+    margin-bottom: 1em;
+}
+
+.vaccine-forecast .vaccine-forecast-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5em;
+    margin-top: 1em;
+}
+
+.vaccine-forecast .vaccine-forecast-reason {
+    font-weight: normal;
+
+    input {
+        @include margin-right(0.5em);
+    }
+}
+
+.vaccine-forecast .vaccine-forecast-rejection {
+    @include margin-left(1.5em);
+}

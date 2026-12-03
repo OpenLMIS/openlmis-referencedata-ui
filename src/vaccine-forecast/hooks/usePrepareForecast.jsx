@@ -27,17 +27,27 @@ const PREPARE = [FORECAST_RIGHTS.prepare];
 
 const UNKNOWN_ERROR = 'vaccineForecast.error.unknown';
 
-const initialValues = () => ({
-    facilityId: '',
-    programId: '',
-    targetYear: String(new Date().getFullYear() + 1),
-    catchmentPopulation: ''
-});
+const asText = (value) => (value === undefined || value === null ? '' : String(value));
+
+const initialValues = (forecast) => (forecast
+    ? {
+        facilityId: forecast.facilityId,
+        programId: forecast.programId,
+        targetYear: asText(forecast.targetYear),
+        catchmentPopulation: asText(forecast.catchmentPopulation)
+    }
+    : {
+        facilityId: '',
+        programId: '',
+        targetYear: String(new Date().getFullYear() + 1),
+        catchmentPopulation: ''
+    });
 
 /**
  * The prepare modal: the facilities and programs of the prepare right, the values, client and API
- * errors, and the request. Values are null while the modal is closed. A prepared forecast opens on
- * its detail page together with its products that have no setting, which only prepare returns.
+ * errors, and the request. Values are null while the modal is closed; opened with a forecast, the
+ * form starts on its values. A prepared forecast opens on its detail page, reloaded when it is the
+ * one already shown, together with its products that have no setting, which only prepare returns.
  */
 const usePrepareForecast = ({ forecastService, loadingModalService, referenceData, $state, formatMessage }) => {
     const [values, setValues] = useState(null);
@@ -56,8 +66,8 @@ const usePrepareForecast = ({ forecastService, loadingModalService, referenceDat
         [referenceData, facilityId]
     );
 
-    const open = () => {
-        setValues(initialValues());
+    const open = (forecast) => {
+        setValues(initialValues(forecast));
         setErrors({});
         setFormError(null);
     };
@@ -92,6 +102,8 @@ const usePrepareForecast = ({ forecastService, loadingModalService, referenceDat
                 $state.go('openlmis.vaccineForecasting.forecast', {
                     id: forecast.id,
                     productsWithoutSetting: forecast.productsWithoutSetting
+                }, {
+                    reload: true
                 });
             }, (response) => {
                 const { field, message } = fieldErrorFromResponse(response);

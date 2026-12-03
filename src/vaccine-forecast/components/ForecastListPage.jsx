@@ -69,7 +69,7 @@ const ForecastListPage = ({ loadingModalService }) => {
                     {formatMessage('vaccineForecast.search')}
                 </button>
                 {prepare.facilities.length > 0 &&
-                    <button type='button' className='add vaccine-forecast-prepare' onClick={prepare.open}>
+                    <button type='button' className='add vaccine-forecast-prepare' onClick={() => prepare.open()}>
                         {formatMessage('vaccineForecast.prepare')}
                     </button>}
             </div>
