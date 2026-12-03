@@ -16,20 +16,16 @@
 import React, { useMemo } from 'react';
 import Table from '../../react-components/table/table';
 import Modal from '../../react-components/modals/Modal';
+import ForecastActions from './ForecastActions';
 import ForecastStatusHistory from './ForecastStatusHistory';
+import ForecastSummary from './ForecastSummary';
 import PrepareForecastModal from './PrepareForecastModal';
 import RejectForecastModal from './RejectForecastModal';
 import useAngularServices from './useAngularServices';
+import { supplyColumns, vaccineColumns } from './forecastColumns';
 import useForecastDetail from '../hooks/useForecastDetail';
 import { useForecastReferenceData } from '../hooks/useForecastLists';
 import usePrepareForecast from '../hooks/usePrepareForecast';
-import { wastageFactor } from '../vaccine-forecast-helper-functions';
-
-const ACTION_BUTTONS = [
-    { action: 'submit', className: 'primary' },
-    { action: 'authorize', className: 'primary' },
-    { action: 'approve', className: 'primary' }
-];
 
 const ForecastDetailPage = ({ loadingModalService, stateParams }) => {
     const services = useAngularServices();
@@ -44,83 +40,39 @@ const ForecastDetailPage = ({ loadingModalService, stateParams }) => {
         from: stateParams.from
     });
     const prepare = usePrepareForecast({ ...services, loadingModalService, referenceData });
-    const { forecast, actions } = detail;
+    const vaccines = useMemo(() => vaccineColumns(formatMessage), []);
+    const supplies = useMemo(() => supplyColumns(formatMessage), []);
 
-    const product = { Header: formatMessage('vaccineForecast.product'), accessor: 'productName',
-        Cell: ({ row }) => [row.original.productCode, row.original.productName].filter(Boolean).join(' - ') };
-    const vaccineColumns = useMemo(() => [
-        product,
-        { Header: formatMessage('vaccineForecast.dosesPerTarget'), accessor: 'dosesPerTarget' },
-        { Header: formatMessage('vaccineForecast.coveragePercentage'), accessor: 'coveragePercentage' },
-        { Header: formatMessage('vaccineForecast.wastagePercentage'), accessor: 'wastagePercentage' },
-        { Header: formatMessage('vaccineForecast.wastageFactor'), accessor: 'wastagePercentage',
-            id: 'wastageFactor', Cell: ({ value }) => wastageFactor(value) },
-        { Header: formatMessage('vaccineForecast.bufferMonths'), accessor: 'bufferMonths' },
-        { Header: formatMessage('vaccineForecast.targetPopulation'), accessor: 'targetPopulation' },
-        { Header: formatMessage('vaccineForecast.annualDemand'), accessor: 'annualDemand' },
-        { Header: formatMessage('vaccineForecast.bufferStock'), accessor: 'bufferStock' },
-        { Header: formatMessage('vaccineForecast.forecastedAmount'), accessor: 'forecastedAmount' }
-    ], []);
-    const supplyColumns = useMemo(() => [
-        product,
-        { Header: formatMessage('vaccineForecast.forecastedAmount'), accessor: 'forecastedAmount' }
-    ], []);
-
-    if (!forecast) {
+    if (!detail.forecast) {
         return null;
     }
 
-    const formatDate = (date) => $filter('openlmisDatetime')(date);
-
     return (
         <div className='page-responsive'>
-            <h2>{formatMessage('vaccineForecast.detail.title', {
-                facility: detail.facilityName, program: detail.programName, year: String(forecast.targetYear)
-            })}</h2>
-            <dl className='vaccine-forecast-summary'>
-                <dt>{formatMessage('vaccineForecast.status')}</dt>
-                <dd>{formatMessage(`vaccineForecast.status.${forecast.status}`)}</dd>
-                <dt>{formatMessage('vaccineForecast.catchmentPopulation')}</dt>
-                <dd>{forecast.catchmentPopulation}</dd>
-            </dl>
-            {detail.productsWithoutSetting.length > 0 &&
-                <div className='vaccine-forecast-notice'>
-                    <p>{formatMessage('vaccineForecast.productsWithoutSetting')}</p>
-                    <ul>
-                        {detail.productsWithoutSetting.map((item) => (
-                            <li key={item.id}>{`${item.productCode} - ${item.fullProductName}`}</li>
-                        ))}
-                    </ul>
-                </div>}
+            <ForecastSummary
+                forecast={detail.forecast}
+                facilityName={detail.facilityName}
+                programName={detail.programName}
+                productsWithoutSetting={detail.productsWithoutSetting}
+                formatMessage={formatMessage}
+            />
             <h3>{formatMessage('vaccineForecast.vaccines')}</h3>
-            <Table columns={vaccineColumns} data={detail.vaccines} displayPagination={false} />
+            <Table columns={vaccines} data={detail.vaccines} displayPagination={false} />
             <h3>{formatMessage('vaccineForecast.supplies')}</h3>
-            <Table columns={supplyColumns} data={detail.supplies} displayPagination={false} />
-            <ForecastStatusHistory history={detail.history} formatDate={formatDate} formatMessage={formatMessage} />
-            <div className='vaccine-forecast-actions'>
-                {actions.includes('delete') &&
-                    <button type='button' className='danger' onClick={detail.deletion.open}>
-                        {formatMessage('vaccineForecast.delete')}
-                    </button>}
-                {actions.includes('prepare') &&
-                    <button type='button' onClick={() => prepare.open(forecast)}>
-                        {formatMessage('vaccineForecast.prepareAgain')}
-                    </button>}
-                {actions.includes('reject') &&
-                    <button type='button' className='danger' onClick={detail.rejection.open}>
-                        {formatMessage('vaccineForecast.reject')}
-                    </button>}
-                {ACTION_BUTTONS.filter((button) => actions.includes(button.action)).map((button) => (
-                    <button
-                        key={button.action}
-                        type='button'
-                        className={button.className}
-                        onClick={() => detail.run(button.action)}
-                    >
-                        {formatMessage(`vaccineForecast.${button.action}`)}
-                    </button>
-                ))}
-            </div>
+            <Table columns={supplies} data={detail.supplies} displayPagination={false} />
+            <ForecastStatusHistory
+                history={detail.history}
+                formatDate={(date) => $filter('openlmisDatetime')(date)}
+                formatMessage={formatMessage}
+            />
+            <ForecastActions
+                actions={detail.actions}
+                onDelete={detail.deletion.open}
+                onPrepare={() => prepare.open(detail.forecast)}
+                onReject={detail.rejection.open}
+                onTransition={detail.run}
+                formatMessage={formatMessage}
+            />
             <Modal isOpen={detail.rejection.isOpen}>
                 {detail.rejection.isOpen &&
                     <RejectForecastModal
