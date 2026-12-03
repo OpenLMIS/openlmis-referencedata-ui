@@ -3,7 +3,7 @@
 
 New functionality:
 * [OLMIS-8478](https://openlmis.atlassian.net/browse/OLMIS-8478): Added the vaccine forecasting rights as the `VACCINE_FORECAST_RIGHTS` constant, and their names on the role screens: Prepare, Submit, Authorize and Approve Vaccine Forecast, and Manage Vaccine Forecasting.
-* [OLMIS-8473](https://openlmis.atlassian.net/browse/OLMIS-8473): Added the Vaccine Forecasting menu with the forecast screens: Forecasts lists and searches forecasts by facility, program, year and status and prepares one; Approve Forecasts lists those waiting for approval in a program; a forecast's page shows its vaccines (with the wastage factor) and supplies and its status history, and offers prepare again, submit, authorize, approve, reject with reasons and delete of a draft, as the forecast's status and the user's rights allow.
+* [OLMIS-8473](https://openlmis.atlassian.net/browse/OLMIS-8473): Added the Vaccine Forecasting menu with the forecast screens: Forecasts lists and searches forecasts by facility, program, year and status and prepares one; Approve Forecasts lists those waiting for approval in a program; a forecast's page shows its vaccines (with the wastage factor) and supplies, the latest rejection while it is rejected, and its status history, and offers Back, prepare again, submit, authorize, approve, reject with reasons and delete of a draft, as the forecast's status and the user's rights allow.
 
 Improvements:
 * [OLMIS-8414](https://openlmis.atlassian.net/browse/OLMIS-8414): Disabling a user in Administration > Users asks whether to keep or remove the user's role assignments, as changing the home facility already does. "Remove Roles" clears every role assignment in the same save.
