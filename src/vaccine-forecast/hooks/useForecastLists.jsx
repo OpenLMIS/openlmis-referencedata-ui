@@ -53,15 +53,19 @@ export const useForecastReferenceData = ({ $q, facilityService, programService, 
     return data;
 };
 
-const useNamed = (referenceData) => {
+// Names are attached when shown, not when loaded, so a list that arrives before the facilities and
+// programs still gets their names once they are in.
+const useNamedSorted = (found, referenceData) => {
     const facilitiesById = useMemo(() => indexById(referenceData.facilities), [referenceData.facilities]);
     const programsById = useMemo(() => indexById(referenceData.programs), [referenceData.programs]);
 
-    return (forecasts) => forecasts.map((forecast) => ({
-        ...forecast,
-        facilityName: facilitiesById[forecast.facilityId]?.name || forecast.facilityId,
-        programName: programsById[forecast.programId]?.name || forecast.programId
-    }));
+    return useMemo(() => found
+        .map((forecast) => ({
+            ...forecast,
+            facilityName: facilitiesById[forecast.facilityId]?.name || forecast.facilityId,
+            programName: programsById[forecast.programId]?.name || forecast.programId
+        }))
+        .sort(byYearThenFacility), [found, facilitiesById, programsById]);
 };
 
 /**
@@ -70,8 +74,8 @@ const useNamed = (referenceData) => {
  */
 export const useForecastList = ({ forecastService, loadingModalService, referenceData }) => {
     const [filters, setFilters] = useState(EMPTY_FILTERS);
-    const [forecasts, setForecasts] = useState([]);
-    const named = useNamed(referenceData);
+    const [found, setFound] = useState([]);
+    const forecasts = useNamedSorted(found, referenceData);
 
     const facilities = useMemo(
         () => permittedFacilities(referenceData.permissions, ALL_RIGHTS, referenceData.facilities),
@@ -85,7 +89,7 @@ export const useForecastList = ({ forecastService, loadingModalService, referenc
     const search = () => {
         loadingModalService.open();
         return forecastService.search(filters)
-            .then((found) => setForecasts(named(found).sort(byYearThenFacility)))
+            .then(setFound)
             .finally(() => loadingModalService.close());
     };
 
@@ -107,9 +111,9 @@ export const useForecastList = ({ forecastService, loadingModalService, referenc
  */
 export const useApprovalList = ({ forecastService, loadingModalService, referenceData, initialProgramId }) => {
     const [programId, setProgramId] = useState(initialProgramId || '');
-    const [forecasts, setForecasts] = useState([]);
+    const [found, setFound] = useState([]);
     const requested = useRef('');
-    const named = useNamed(referenceData);
+    const forecasts = useNamedSorted(found, referenceData);
 
     const programs = useMemo(
         () => permittedPrograms(referenceData.permissions, [FORECAST_RIGHTS.approve], referenceData.programs),
@@ -125,14 +129,14 @@ export const useApprovalList = ({ forecastService, loadingModalService, referenc
     useEffect(() => {
         requested.current = programId;
         if (!programId) {
-            setForecasts([]);
+            setFound([]);
             return;
         }
         loadingModalService.open();
         forecastService.getForApproval(programId)
-            .then((found) => {
+            .then((answer) => {
                 if (requested.current === programId) {
-                    setForecasts(named(found).sort(byYearThenFacility));
+                    setFound(answer);
                 }
             })
             .finally(() => loadingModalService.close());
