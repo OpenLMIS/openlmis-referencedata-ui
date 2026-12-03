@@ -57,10 +57,11 @@ describe('useForecastLists', function() {
         };
     }
 
-    function ListHarness() {
+    function ListHarness(props) {
         var referenceData = useForecastReferenceData(services());
         current = useForecastList(angular.extend(services(), {
-            referenceData: referenceData
+            referenceData: referenceData,
+            initialFilters: props.initialFilters
         }));
         return null;
     }
@@ -205,6 +206,53 @@ describe('useForecastLists', function() {
             });
         });
 
+        it('should start on the filters it was given, as after Back from a forecast', function() {
+            var filters = {
+                facilityId: 'n007',
+                programId: 'epi',
+                targetYear: '2027',
+                status: ['DRAFT']
+            };
+
+            render(ListHarness, {
+                initialFilters: filters
+            });
+
+            expect(current.filters).toEqual(filters);
+            expect(forecastService.search.mostRecentCall.args[0]).toEqual(filters);
+        });
+
+        it('should drop the answer of a search that a newer one has replaced', function() {
+            var older = $q.defer(),
+                newer = $q.defer();
+            render(ListHarness);
+            forecastService.search.andReturn(older.promise);
+            run(function() {
+                current.search();
+            });
+            forecastService.search.andReturn(newer.promise);
+            run(function() {
+                current.search();
+            });
+
+            newer.resolve([{
+                id: 'newer',
+                facilityId: 'n007',
+                targetYear: 2027
+            }]);
+            flush();
+            older.resolve([{
+                id: 'older',
+                facilityId: 'n007',
+                targetYear: 2026
+            }]);
+            flush();
+
+            expect(current.forecasts.map(function(forecast) {
+                return forecast.id;
+            })).toEqual(['newer']);
+        });
+
         it('should keep the loading modal open until the list is back', function() {
             var deferred = $q.defer();
             render(ListHarness);
@@ -269,6 +317,55 @@ describe('useForecastLists', function() {
             expect(forecastService.getForApproval).toHaveBeenCalledWith('epi');
             expect(current.programId).toEqual('epi');
             expect(current.forecasts[0].facilityName).toEqual('Lurio');
+        });
+
+        it('should say when the reference data is in', function() {
+            var facilities = $q.defer();
+            facilityService.getAllMinimal.andReturn(facilities.promise);
+
+            render(ApprovalHarness);
+
+            expect(current.loaded).toBe(false);
+
+            facilities.resolve([]);
+            flush();
+
+            expect(current.loaded).toBe(true);
+        });
+
+        it('should leave the program cleared when the user clears the only one', function() {
+            loadPermissions.andReturn($q.resolve([{
+                right: 'VACCINE_FORECAST_APPROVE',
+                facilityId: 'd001',
+                programId: 'epi'
+            }]));
+            forecastService.getForApproval.andReturn($q.resolve([]));
+            render(ApprovalHarness);
+            flush();
+
+            run(function() {
+                current.setProgramId('');
+            });
+            flush();
+
+            expect(current.programId).toEqual('');
+        });
+
+        it('should keep the program it was given over the only one the user approves in', function() {
+            loadPermissions.andReturn($q.resolve([{
+                right: 'VACCINE_FORECAST_APPROVE',
+                facilityId: 'd001',
+                programId: 'epi'
+            }]));
+            forecastService.getForApproval.andReturn($q.resolve([]));
+
+            render(ApprovalHarness, {
+                initialProgramId: 'fp'
+            });
+            flush();
+
+            expect(current.programId).toEqual('fp');
+            expect(forecastService.getForApproval).not.toHaveBeenCalledWith('epi');
         });
 
         it('should choose the only program the user approves in', function() {

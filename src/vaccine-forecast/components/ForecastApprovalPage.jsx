@@ -46,7 +46,7 @@ const ForecastApprovalPage = ({ loadingModalService, stateParams }) => {
                     </select>
                 </div>
             </div>
-            {!approval.programId && <p>{formatMessage('vaccineForecast.approval.selectProgram')}</p>}
+            {approval.loaded && !approval.programId && <p>{formatMessage('vaccineForecast.approval.selectProgram')}</p>}
             {approval.programId && <ForecastTable
                 forecasts={approval.forecasts}
                 showProgram={false}

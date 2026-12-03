@@ -47,6 +47,9 @@
             priority: 2,
             isOffline: false,
             accessRights: workflowRights,
+            params: {
+                filters: null
+            },
             views: {
                 '@': {
                     templateUrl: 'vaccine-forecast/vaccine-forecast-list.html'
@@ -72,13 +75,13 @@
         });
 
         $stateProvider.state('openlmis.vaccineForecasting.forecast', {
-            url: '/forecasts/:id',
+            url: '/forecasts/:id?from',
             label: 'vaccineForecast.detail.label',
             isOffline: false,
             accessRights: workflowRights,
             params: {
                 productsWithoutSetting: null,
-                from: null
+                filters: null
             },
             views: {
                 '@': {
