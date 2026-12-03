@@ -119,7 +119,7 @@ describe('ForecastFilters', function() {
         expect(list.setFilter).toHaveBeenCalledWith('status', []);
     });
 
-    it('should pass the facility and a trimmed year on', function() {
+    it('should pass the facility on, and only the digits of the year', function() {
         renderFilters(false);
 
         setValue(container.querySelector('#vaccineForecastFilter-facilityId'), 'n007');
@@ -127,6 +127,10 @@ describe('ForecastFilters', function() {
 
         expect(list.setFilter).toHaveBeenCalledWith('facilityId', 'n007');
         expect(list.setFilter).toHaveBeenCalledWith('targetYear', '2027');
+
+        setValue(container.querySelector('#vaccineForecastFilter-targetYear'), '2026a');
+
+        expect(list.setFilter).toHaveBeenCalledWith('targetYear', '2026');
     });
 
     it('should search, and offer prepare only to a user who may prepare', function() {

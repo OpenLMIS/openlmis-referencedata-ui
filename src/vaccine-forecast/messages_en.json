@@ -61,5 +61,6 @@
     "vaccineForecast.reject.comments": "Comments",
     "vaccineForecast.delete": "Delete",
     "vaccineForecast.delete.done": "The forecast has been deleted.",
-    "vaccineForecast.delete.confirm": "Delete this draft forecast?"
+    "vaccineForecast.delete.confirm": "Delete this draft forecast?",
+    "vaccineForecast.modified": "Last modified"
 }

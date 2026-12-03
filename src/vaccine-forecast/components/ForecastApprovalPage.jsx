@@ -20,7 +20,7 @@ import { useApprovalList, useForecastReferenceData } from '../hooks/useForecastL
 
 const ForecastApprovalPage = ({ loadingModalService, stateParams }) => {
     const services = useAngularServices();
-    const { formatMessage, $state } = services;
+    const { formatMessage, $state, $filter } = services;
     const referenceData = useForecastReferenceData(services);
     const approval = useApprovalList({
         ...services, loadingModalService, referenceData, initialProgramId: stateParams.programId
@@ -48,6 +48,7 @@ const ForecastApprovalPage = ({ loadingModalService, stateParams }) => {
                 forecasts={approval.forecasts}
                 showProgram={false}
                 onView={(id) => $state.go('openlmis.vaccineForecasting.forecast', { id, from: 'approval' })}
+                formatDate={(date) => $filter('openlmisDatetime')(date)}
                 formatMessage={formatMessage}
             />
         </div>

@@ -23,10 +23,10 @@ const productColumn = (formatMessage) => ({
 });
 
 /**
- * Forecasts with their facility, program (unless left out), year and status, each with a View
- * button.
+ * Forecasts with their facility, program (unless left out), year, status and last change, each with
+ * a View button.
  */
-export const forecastListColumns = ({ formatMessage, onView, showProgram = true }) => [
+export const forecastListColumns = ({ formatMessage, onView, formatDate, showProgram = true }) => [
     { Header: formatMessage('vaccineForecast.facility'), accessor: 'facilityName' },
     ...(showProgram ? [{ Header: formatMessage('vaccineForecast.program'), accessor: 'programName' }] : []),
     { Header: formatMessage('vaccineForecast.targetYear'), accessor: 'targetYear' },
@@ -34,6 +34,11 @@ export const forecastListColumns = ({ formatMessage, onView, showProgram = true 
         Header: formatMessage('vaccineForecast.status'),
         accessor: 'status',
         Cell: ({ value }) => formatMessage(`vaccineForecast.status.${value}`)
+    },
+    {
+        Header: formatMessage('vaccineForecast.modified'),
+        accessor: 'modifiedDate',
+        Cell: ({ value }) => formatDate(value)
     },
     {
         Header: formatMessage('vaccineForecast.actions'),
