@@ -86,7 +86,7 @@ const useForecastDetail = ({
 
     // A toast raised while leaving the page would be lost with its container, so it waits for the
     // next page.
-    const leaveWithToast = (stateName, messageKey) => Promise.resolve($state.go(stateName))
+    const leaveWithToast = (stateName, messageKey) => $state.go(stateName)
         .then(() => toast.success(formatMessage(messageKey)));
 
     const finish = (action, updated) => {
