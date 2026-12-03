@@ -261,7 +261,7 @@ describe('usePrepareForecast', function() {
             id: 'forecast-id',
             productsWithoutSetting: withoutSetting
         }, {
-            reload: true
+            reload: 'openlmis.vaccineForecasting.forecast'
         });
 
         expect(current.values).toBeNull();

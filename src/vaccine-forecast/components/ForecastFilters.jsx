@@ -18,7 +18,7 @@ import { SEARCH_STATUSES } from '../vaccine-forecast-helper-functions';
 
 /**
  * The forecast search filters, the search button and, when the user may prepare, the prepare button.
- * The status filter is one status or all, kept as a list.
+ * The status filter is one status or all, kept as a list; the year keeps only its digits.
  */
 const ForecastFilters = ({ list, canPrepare, onPrepare, formatMessage }) => {
     const selectFilter = (name, options, labelOf) => (
@@ -48,7 +48,7 @@ const ForecastFilters = ({ list, canPrepare, onPrepare, formatMessage }) => {
                     className='text-field'
                     value={list.filters.targetYear}
                     inputMode='numeric'
-                    onChange={(event) => list.setFilter('targetYear', event.target.value.trim())}
+                    onChange={(event) => list.setFilter('targetYear', event.target.value.replace(/\D/g, ''))}
                 />
             </div>
             {selectFilter('status', SEARCH_STATUSES.map((status) => ({ id: status })),

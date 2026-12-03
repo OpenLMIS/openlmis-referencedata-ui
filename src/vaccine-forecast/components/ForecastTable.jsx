@@ -17,8 +17,11 @@ import React, { useMemo } from 'react';
 import Table from '../../react-components/table/table';
 import { forecastListColumns } from './forecastColumns';
 
-const ForecastTable = ({ forecasts, onView, formatMessage, showProgram = true }) => {
-    const columns = useMemo(() => forecastListColumns({ formatMessage, onView, showProgram }), [showProgram]);
+const ForecastTable = ({ forecasts, onView, formatDate, formatMessage, showProgram = true }) => {
+    const columns = useMemo(
+        () => forecastListColumns({ formatMessage, onView, formatDate, showProgram }),
+        [showProgram]
+    );
 
     return (
         <Table

@@ -24,7 +24,7 @@ import usePrepareForecast from '../hooks/usePrepareForecast';
 
 const ForecastListPage = ({ loadingModalService }) => {
     const services = useAngularServices();
-    const { formatMessage, $state } = services;
+    const { formatMessage, $state, $filter } = services;
     const referenceData = useForecastReferenceData(services);
     const list = useForecastList({ ...services, loadingModalService, referenceData });
     const prepare = usePrepareForecast({ ...services, loadingModalService, referenceData });
@@ -41,6 +41,7 @@ const ForecastListPage = ({ loadingModalService }) => {
             <ForecastTable
                 forecasts={list.forecasts}
                 onView={(id) => $state.go('openlmis.vaccineForecasting.forecast', { id })}
+                formatDate={(date) => $filter('openlmisDatetime')(date)}
                 formatMessage={formatMessage}
             />
             <Modal isOpen={!!prepare.values}>

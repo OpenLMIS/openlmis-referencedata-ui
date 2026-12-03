@@ -103,7 +103,7 @@ const usePrepareForecast = ({ forecastService, loadingModalService, referenceDat
                     id: forecast.id,
                     productsWithoutSetting: forecast.productsWithoutSetting
                 }, {
-                    reload: true
+                    reload: 'openlmis.vaccineForecasting.forecast'
                 });
             }, (response) => {
                 const { field, message } = fieldErrorFromResponse(response);

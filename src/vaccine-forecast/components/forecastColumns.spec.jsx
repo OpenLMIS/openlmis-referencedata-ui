@@ -73,7 +73,7 @@ describe('forecastColumns', function() {
                 formatMessage: formatMessage,
                 onView: angular.noop
             }))).toEqual(['vaccineForecast.facility', 'vaccineForecast.program', 'vaccineForecast.targetYear',
-                'vaccineForecast.status', 'vaccineForecast.actions']);
+                'vaccineForecast.status', 'vaccineForecast.modified', 'vaccineForecast.actions']);
 
             expect(headers(forecastListColumns({
                 formatMessage: formatMessage,
@@ -82,24 +82,33 @@ describe('forecastColumns', function() {
             }))).not.toContain('vaccineForecast.program');
         });
 
-        it('should translate the status and open the forecast from its View button', function() {
-            var onView = jasmine.createSpy('onView'),
-                columns = forecastListColumns({
-                    formatMessage: formatMessage,
-                    onView: onView
-                });
+        it('should translate the status, format the modified date and open the forecast from its View button',
+            function() {
+                var onView = jasmine.createSpy('onView'),
+                    columns = forecastListColumns({
+                        formatMessage: formatMessage,
+                        onView: onView,
+                        formatDate: function(date) {
+                            return 'on ' + date;
+                        }
+                    });
 
-            expect(columns[3].Cell({
-                value: 'IN_APPROVAL'
-            })).toEqual('vaccineForecast.status.IN_APPROVAL');
+                expect(columns[3].Cell({
+                    value: 'IN_APPROVAL'
+                })).toEqual('vaccineForecast.status.IN_APPROVAL');
 
-            render(columns[4].Cell({
-                value: 'forecast-id'
-            }));
-            click(button('vaccineForecast.view'));
+                expect(columns[4].accessor).toEqual('modifiedDate');
+                expect(columns[4].Cell({
+                    value: '2027-01-01T10:00:00Z'
+                })).toEqual('on 2027-01-01T10:00:00Z');
 
-            expect(onView).toHaveBeenCalledWith('forecast-id');
-        });
+                render(columns[5].Cell({
+                    value: 'forecast-id'
+                }));
+                click(button('vaccineForecast.view'));
+
+                expect(onView).toHaveBeenCalledWith('forecast-id');
+            });
     });
 
     describe('vaccineColumns', function() {
