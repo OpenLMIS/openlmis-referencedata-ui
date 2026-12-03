@@ -18,11 +18,13 @@ import ForecastTable from './ForecastTable';
 import useAngularServices from './useAngularServices';
 import { useApprovalList, useForecastReferenceData } from '../hooks/useForecastLists';
 
-const ForecastApprovalPage = ({ loadingModalService }) => {
+const ForecastApprovalPage = ({ loadingModalService, stateParams }) => {
     const services = useAngularServices();
     const { formatMessage, $state } = services;
     const referenceData = useForecastReferenceData(services);
-    const approval = useApprovalList({ ...services, loadingModalService, referenceData });
+    const approval = useApprovalList({
+        ...services, loadingModalService, referenceData, initialProgramId: stateParams.programId
+    });
 
     return (
         <div className='page-responsive'>

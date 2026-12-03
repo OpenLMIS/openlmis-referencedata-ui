@@ -290,7 +290,9 @@ describe('useForecastDetail', function() {
             current.run('approve');
         });
 
-        expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.approval');
+        expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.approval', {
+            programId: 'epi'
+        });
         expect(toast.success).toHaveBeenCalledWith('vaccineForecast.approve.done');
     });
 
@@ -418,6 +420,40 @@ describe('useForecastDetail', function() {
 
             expect(current.rejection.isOpen).toBe(true);
             expect(current.rejection.errors.rejectionReasonIds.message).toEqual('A reason is required');
+            expect(current.rejection.formError).toBeNull();
+        });
+
+        it('should show any other refusal above the form, not under the reasons', function() {
+            forecastService.reject.andReturn($q.reject({
+                data: {
+                    messageKey: 'buq.error.forecast.status.invalid',
+                    message: 'The forecast is APPROVED'
+                }
+            }));
+            render();
+            run(function() {
+                current.rejection.open();
+            });
+            run(function() {
+                current.rejection.toggleReason('r1');
+            });
+
+            run(function() {
+                current.rejection.submit();
+            });
+
+            expect(current.rejection.isOpen).toBe(true);
+            expect(current.rejection.errors).toEqual({});
+            expect(current.rejection.formError).toEqual('The forecast is APPROVED');
+
+            run(function() {
+                current.rejection.close();
+            });
+            run(function() {
+                current.rejection.open();
+            });
+
+            expect(current.rejection.formError).toBeNull();
         });
     });
 
@@ -438,7 +474,7 @@ describe('useForecastDetail', function() {
             });
 
             expect(forecastService.remove).toHaveBeenCalledWith('forecast-id');
-            expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.forecasts');
+            expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.forecasts', {});
             expect(toast.success).toHaveBeenCalledWith('vaccineForecast.delete.done');
         });
 

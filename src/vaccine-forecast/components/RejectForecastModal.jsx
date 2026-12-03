@@ -26,6 +26,7 @@ const RejectForecastModal = ({ rejection, reasons, formatMessage }) => (
             <h2>{formatMessage('vaccineForecast.reject.title')}</h2>
         </div>
         <div className='page-content element-create-form'>
+            {rejection.formError && <p className='invalid-name'>{rejection.formError}</p>}
             <div className='vaccine-forecast-field'>
                 <span className='is-required'>{formatMessage('vaccineForecast.reject.reasons')}</span>
                 {reasons.map((reason) => (

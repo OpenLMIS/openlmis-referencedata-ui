@@ -46,6 +46,7 @@ const useForecastDetail = ({
     const [allReasons, setAllReasons] = useState([]);
     const [rejectionValues, setRejectionValues] = useState(null);
     const [rejectionErrors, setRejectionErrors] = useState({});
+    const [rejectionFormError, setRejectionFormError] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
     useEffect(() => {
@@ -86,14 +87,14 @@ const useForecastDetail = ({
 
     // A toast raised while leaving the page would be lost with its container, so it waits for the
     // next page.
-    const leaveWithToast = (stateName, messageKey) => $state.go(stateName)
+    const leaveWithToast = (stateName, params, messageKey) => $state.go(stateName, params)
         .then(() => toast.success(formatMessage(messageKey)));
 
     const finish = (action, updated) => {
         setForecast(updated);
         const messageKey = `vaccineForecast.${action}.done`;
         if (from === 'approval' && (action === 'approve' || action === 'reject')) {
-            leaveWithToast('openlmis.vaccineForecasting.approval', messageKey);
+            leaveWithToast('openlmis.vaccineForecasting.approval', { programId: updated.programId }, messageKey);
         } else {
             toast.success(formatMessage(messageKey));
         }
@@ -110,9 +111,11 @@ const useForecastDetail = ({
         isOpen: !!rejectionValues,
         values: rejectionValues,
         errors: rejectionErrors,
+        formError: rejectionFormError,
         open: () => {
             setRejectionValues(EMPTY_REJECTION);
             setRejectionErrors({});
+            setRejectionFormError(null);
         },
         close: () => setRejectionValues(null),
         toggleReason: (reasonId) => {
@@ -132,16 +135,20 @@ const useForecastDetail = ({
                 setRejectionErrors(found);
                 return;
             }
+            setRejectionFormError(null);
             loadingModalService.open();
             forecastService.reject(id, rejectionValues)
                 .then((updated) => {
                     setRejectionValues(null);
                     finish('reject', updated);
                 }, (response) => {
-                    const { message } = fieldErrorFromResponse(response);
-                    setRejectionErrors({
-                        rejectionReasonIds: { message: message || formatMessage(UNKNOWN_ERROR) }
-                    });
+                    const { field, message } = fieldErrorFromResponse(response);
+                    const text = message || formatMessage(UNKNOWN_ERROR);
+                    if (field === 'rejectionReasonIds') {
+                        setRejectionErrors({ rejectionReasonIds: { message: text } });
+                    } else {
+                        setRejectionFormError(text);
+                    }
                 })
                 .finally(() => loadingModalService.close());
         }
@@ -156,7 +163,7 @@ const useForecastDetail = ({
             // After a delete the page is left, so only a refused delete closes the dialog here.
             forecastService.remove(id)
                 .then(
-                    () => leaveWithToast('openlmis.vaccineForecasting.forecasts', 'vaccineForecast.delete.done'),
+                    () => leaveWithToast('openlmis.vaccineForecasting.forecasts', {}, 'vaccineForecast.delete.done'),
                     () => setDeleting(false)
                 )
                 .finally(() => loadingModalService.close());
