@@ -299,6 +299,30 @@ describe('useForecastLists', function() {
             expect(current.programId).toEqual('epi');
             expect(forecastService.getForApproval).toHaveBeenCalledWith('epi');
             expect(current.forecasts.length).toBe(1);
+            expect(current.forecasts[0].facilityName).toEqual('Lurio');
+        });
+
+        it('should name the facilities even when the list comes back before them', function() {
+            var facilities = $q.defer();
+            facilityService.getAllMinimal.andReturn(facilities.promise);
+            forecastService.getForApproval.andReturn($q.resolve([{
+                id: 'f',
+                facilityId: 'n007'
+            }]));
+
+            render(ApprovalHarness, {
+                initialProgramId: 'epi'
+            });
+
+            expect(current.forecasts[0].facilityName).toEqual('n007');
+
+            facilities.resolve([{
+                id: 'n007',
+                name: 'Lurio'
+            }]);
+            flush();
+
+            expect(current.forecasts[0].facilityName).toEqual('Lurio');
         });
 
         it('should drop the answer for a program that is no longer chosen', function() {
