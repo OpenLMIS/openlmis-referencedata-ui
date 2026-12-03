@@ -16,6 +16,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { act } from 'react-dom/test-utils';
+import { toast } from 'react-toastify';
 
 import useForecastDetail from './useForecastDetail';
 
@@ -77,6 +78,8 @@ describe('useForecastDetail', function() {
             'getRejectionReasons', 'submit', 'authorize', 'approve', 'reject', 'remove']);
         loadingModalService = jasmine.createSpyObj('loadingModalService', ['open', 'close']);
         $state = jasmine.createSpyObj('$state', ['go']);
+        $state.go.andReturn($q.resolve());
+        spyOn(toast, 'success');
         props = {};
 
         referenceData = {
@@ -228,6 +231,7 @@ describe('useForecastDetail', function() {
         function() {
             forecastService.submit.andReturn($q.resolve(withStatus('AUTHORIZED')));
             render();
+            loadingModalService.close.reset();
 
             run(function() {
                 current.run('submit');
@@ -244,6 +248,7 @@ describe('useForecastDetail', function() {
             status: 400
         }));
         render();
+        loadingModalService.close.reset();
 
         run(function() {
             current.run('submit');
@@ -251,6 +256,28 @@ describe('useForecastDetail', function() {
 
         expect(current.forecast.status).toEqual('DRAFT');
         expect(loadingModalService.close).toHaveBeenCalled();
+        expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    it('should authorize a submitted forecast and say so', function() {
+        forecastService.get.andReturn($q.resolve(withStatus('SUBMITTED')));
+        forecastService.authorize.andReturn($q.resolve(withStatus('AUTHORIZED')));
+        referenceData.permissions.push({
+            right: 'VACCINE_FORECAST_AUTHORIZE',
+            facilityId: 'n007',
+            programId: 'epi'
+        });
+        render();
+
+        expect(current.actions).toEqual(['authorize']);
+
+        run(function() {
+            current.run('authorize');
+        });
+
+        expect(forecastService.authorize).toHaveBeenCalledWith('forecast-id');
+        expect(current.forecast.status).toEqual('AUTHORIZED');
+        expect(toast.success).toHaveBeenCalledWith('vaccineForecast.authorize.done');
     });
 
     it('should go back to the approval list after an approval started there', function() {
@@ -264,6 +291,27 @@ describe('useForecastDetail', function() {
         });
 
         expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.approval');
+        expect(toast.success).toHaveBeenCalledWith('vaccineForecast.approve.done');
+    });
+
+    it('should say so only once the approval list is shown', function() {
+        var navigation = $q.defer();
+        $state.go.andReturn(navigation.promise);
+        forecastService.get.andReturn($q.resolve(withStatus('AUTHORIZED')));
+        forecastService.approve.andReturn($q.resolve(withStatus('APPROVED')));
+        props.from = 'approval';
+        render();
+
+        run(function() {
+            current.run('approve');
+        });
+
+        expect(toast.success).not.toHaveBeenCalled();
+
+        navigation.resolve();
+        flush();
+
+        expect(toast.success).toHaveBeenCalledWith('vaccineForecast.approve.done');
     });
 
     it('should stay on the forecast after an approval started elsewhere', function() {
@@ -277,6 +325,7 @@ describe('useForecastDetail', function() {
 
         expect($state.go).not.toHaveBeenCalled();
         expect(current.actions).toEqual([]);
+        expect(toast.success).toHaveBeenCalledWith('vaccineForecast.approve.done');
     });
 
     describe('rejection', function() {
@@ -390,6 +439,7 @@ describe('useForecastDetail', function() {
 
             expect(forecastService.remove).toHaveBeenCalledWith('forecast-id');
             expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.forecasts');
+            expect(toast.success).toHaveBeenCalledWith('vaccineForecast.delete.done');
         });
 
         it('should close the confirmation when the delete is refused', function() {
