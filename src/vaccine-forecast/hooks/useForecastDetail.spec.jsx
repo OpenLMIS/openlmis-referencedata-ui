@@ -330,6 +330,82 @@ describe('useForecastDetail', function() {
         expect(toast.success).toHaveBeenCalledWith('vaccineForecast.approve.done');
     });
 
+    describe('back', function() {
+
+        it('should go back to the forecast list', function() {
+            render();
+
+            run(function() {
+                current.back();
+            });
+
+            expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.forecasts', {});
+        });
+
+        it('should go back to the approval list on the program of the forecast when opened from there', function() {
+            props.from = 'approval';
+            render();
+
+            run(function() {
+                current.back();
+            });
+
+            expect($state.go).toHaveBeenCalledWith('openlmis.vaccineForecasting.approval', {
+                programId: 'epi'
+            });
+        });
+    });
+
+    describe('latest rejection', function() {
+
+        var rejected = function(status) {
+            return withStatus(status, {
+                statusChanges: [
+                    {
+                        status: 'REJECTED',
+                        occurredDate: '2027-01-02T10:00:00Z',
+                        rejection: {
+                            rejectionReasonIds: ['r1'],
+                            generalComments: 'Older'
+                        }
+                    },
+                    {
+                        status: 'REJECTED',
+                        occurredDate: '2027-01-05T10:00:00Z',
+                        rejection: {
+                            rejectionReasonIds: ['r1'],
+                            generalComments: 'Wrong catchment'
+                        }
+                    },
+                    {
+                        status: 'DRAFT',
+                        occurredDate: '2027-01-03T10:00:00Z'
+                    }
+                ]
+            });
+        };
+
+        it('should give the newest rejection, named, while the forecast is rejected', function() {
+            forecastService.get.andReturn($q.resolve(rejected('REJECTED')));
+
+            render();
+
+            expect(current.latestRejection).toEqual({
+                occurredDate: '2027-01-05T10:00:00Z',
+                reasons: ['incorrect form'],
+                generalComments: 'Wrong catchment'
+            });
+        });
+
+        it('should give none once the forecast has moved on', function() {
+            forecastService.get.andReturn($q.resolve(rejected('DRAFT')));
+
+            render();
+
+            expect(current.latestRejection).toBeNull();
+        });
+    });
+
     describe('rejection', function() {
 
         beforeEach(function() {

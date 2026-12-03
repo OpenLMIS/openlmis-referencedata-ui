@@ -102,8 +102,8 @@ export const useForecastList = ({ forecastService, loadingModalService, referenc
 
 /**
  * The forecasts waiting for the user's approval in one program, starting on the program given (the
- * one of a forecast just approved or rejected). An answer for a program that is no longer chosen is
- * dropped.
+ * one of a forecast just approved or rejected), or on the only program the user approves in. An answer
+ * for a program that is no longer chosen is dropped.
  */
 export const useApprovalList = ({ forecastService, loadingModalService, referenceData, initialProgramId }) => {
     const [programId, setProgramId] = useState(initialProgramId || '');
@@ -115,6 +115,12 @@ export const useApprovalList = ({ forecastService, loadingModalService, referenc
         () => permittedPrograms(referenceData.permissions, [FORECAST_RIGHTS.approve], referenceData.programs),
         [referenceData]
     );
+
+    useEffect(() => {
+        if (!programId && programs.length === 1) {
+            setProgramId(programs[0].id);
+        }
+    }, [programs]);
 
     useEffect(() => {
         requested.current = programId;

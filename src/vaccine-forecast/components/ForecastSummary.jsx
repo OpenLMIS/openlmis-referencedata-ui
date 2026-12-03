@@ -16,10 +16,12 @@
 import React from 'react';
 
 /**
- * The forecast's title, status and catchment population, and the products of the program that the
- * last prepare left out for lack of a setting.
+ * The forecast's title, status and catchment population, the latest rejection while the forecast is
+ * rejected, and the products of the program that the last prepare left out for lack of a setting.
  */
-const ForecastSummary = ({ forecast, facilityName, programName, productsWithoutSetting, formatMessage }) => (
+const ForecastSummary = ({
+    forecast, facilityName, programName, productsWithoutSetting, rejection, formatDate, formatMessage
+}) => (
     <>
         <h2>{formatMessage('vaccineForecast.detail.title', {
             facility: facilityName, program: programName, year: String(forecast.targetYear)
@@ -30,6 +32,13 @@ const ForecastSummary = ({ forecast, facilityName, programName, productsWithoutS
             <dt>{formatMessage('vaccineForecast.catchmentPopulation')}</dt>
             <dd>{forecast.catchmentPopulation}</dd>
         </dl>
+        {rejection &&
+            <div className='vaccine-forecast-notice vaccine-forecast-rejected'>
+                <p>{formatMessage('vaccineForecast.rejected', { date: formatDate(rejection.occurredDate) })}</p>
+                <div>{formatMessage('vaccineForecast.reject.reasons')}: {rejection.reasons.join(', ')}</div>
+                {rejection.generalComments &&
+                    <div>{formatMessage('vaccineForecast.reject.comments')}: {rejection.generalComments}</div>}
+            </div>}
         {productsWithoutSetting.length > 0 &&
             <div className='vaccine-forecast-notice'>
                 <p>{formatMessage('vaccineForecast.productsWithoutSetting')}</p>
