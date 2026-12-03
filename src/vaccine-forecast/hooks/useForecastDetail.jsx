@@ -153,12 +153,13 @@ const useForecastDetail = ({
         close: () => setDeleting(false),
         confirm: () => {
             loadingModalService.open();
+            // After a delete the page is left, so only a refused delete closes the dialog here.
             forecastService.remove(id)
-                .then(() => leaveWithToast('openlmis.vaccineForecasting.forecasts', 'vaccineForecast.delete.done'))
-                .finally(() => {
-                    setDeleting(false);
-                    loadingModalService.close();
-                });
+                .then(
+                    () => leaveWithToast('openlmis.vaccineForecasting.forecasts', 'vaccineForecast.delete.done'),
+                    () => setDeleting(false)
+                )
+                .finally(() => loadingModalService.close());
         }
     };
 
