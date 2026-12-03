@@ -1,0 +1,55 @@
+/*
+ * This program is part of the OpenLMIS logistics management information system platform software.
+ * Copyright © 2017 VillageReach
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms
+ * of the GNU Affero General Public License as published by the Free Software Foundation, either
+ * version 3 of the License, or (at your option) any later version.
+ *  
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. 
+ * See the GNU Affero General Public License for more details. You should have received a copy of
+ * the GNU Affero General Public License along with this program. If not, see
+ * http://www.gnu.org/licenses.  For additional information contact info@OpenLMIS.org. 
+ */
+
+import React from 'react';
+import ForecastTable from './ForecastTable';
+import useAngularServices from './useAngularServices';
+import { useApprovalList, useForecastReferenceData } from '../hooks/useForecastLists';
+
+const ForecastApprovalPage = ({ loadingModalService }) => {
+    const services = useAngularServices();
+    const { formatMessage, $state } = services;
+    const referenceData = useForecastReferenceData(services);
+    const approval = useApprovalList({ ...services, loadingModalService, referenceData });
+
+    return (
+        <div className='page-responsive'>
+            <h2>{formatMessage('vaccineForecast.approval.label')}</h2>
+            <div className='vaccine-forecast-filters'>
+                <div className='vaccine-forecast-filter'>
+                    <label htmlFor='vaccineForecastApprovalProgram'>{formatMessage('vaccineForecast.programId')}</label>
+                    <select
+                        id='vaccineForecastApprovalProgram'
+                        value={approval.programId}
+                        onChange={(event) => approval.setProgramId(event.target.value)}
+                    >
+                        <option value=''>{formatMessage('vaccineForecast.select')}</option>
+                        {approval.programs.map((program) => (
+                            <option key={program.id} value={program.id}>{program.name}</option>
+                        ))}
+                    </select>
+                </div>
+            </div>
+            <ForecastTable
+                forecasts={approval.forecasts}
+                showProgram={false}
+                onView={(id) => $state.go('openlmis.vaccineForecasting.forecast', { id, from: 'approval' })}
+                formatMessage={formatMessage}
+            />
+        </div>
+    );
+};
+
+export default ForecastApprovalPage;
