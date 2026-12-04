@@ -200,11 +200,13 @@ describe('FacilityViewController', function() {
         });
 
         it('should keep the other extraData keys', function() {
-            this.vm.facility.extraData = {
+            this.facility.extraData = {
                 isManagedExternally: false,
                 other: 'x',
-                catchmentPopulation: 250
+                catchmentPopulation: 100
             };
+            this.vm.$onInit();
+            this.vm.facility.extraData.catchmentPopulation = 250;
 
             this.vm.saveFacilityDetails();
             this.$rootScope.$apply();
@@ -217,17 +219,35 @@ describe('FacilityViewController', function() {
         });
 
         it('should drop a cleared catchment population', function() {
-            this.vm.facility.extraData = {
+            this.facility.extraData = {
                 isManagedExternally: false,
                 other: 'x',
-                catchmentPopulation: null
+                catchmentPopulation: 100
             };
+            this.vm.$onInit();
+            this.vm.facility.extraData.catchmentPopulation = null;
 
             this.vm.saveFacilityDetails();
             this.$rootScope.$apply();
 
             expect(this.FacilityRepository.prototype.update.calls[0].args[0].extraData).toEqual({
                 isManagedExternally: false,
+                other: 'x'
+            });
+        });
+
+        it('should drop a catchment population left as an empty string', function() {
+            this.facility.extraData = {
+                other: 'x',
+                catchmentPopulation: 100
+            };
+            this.vm.$onInit();
+            this.vm.facility.extraData.catchmentPopulation = '';
+
+            this.vm.saveFacilityDetails();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.update.calls[0].args[0].extraData).toEqual({
                 other: 'x'
             });
         });
