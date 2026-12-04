@@ -215,6 +215,15 @@ describe('FacilityAddController', function() {
             expect(this.FacilityRepository.prototype.create.calls[0].args[0].extraData).toEqual({});
         });
 
+        it('should send a catchment population of 0', function() {
+            this.vm.facility.extraData.catchmentPopulation = 0;
+
+            this.vm.save();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.create.calls[0].args[0].extraData.catchmentPopulation).toBe(0);
+        });
+
         it('should send the catchment population with the other extraData keys', function() {
             this.vm.facility.extraData = {
                 other: 'x',
