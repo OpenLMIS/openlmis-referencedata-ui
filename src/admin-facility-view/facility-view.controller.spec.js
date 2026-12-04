@@ -135,6 +135,16 @@ describe('FacilityViewController', function() {
 
             expect(this.vm.originalFacilityName).not.toBe(this.vm.facility.name);
         });
+
+        it('should expose the saved catchment population', function() {
+            this.facility.extraData = {
+                catchmentPopulation: '12000'
+            };
+
+            this.vm.$onInit();
+
+            expect(this.vm.facility.extraData.catchmentPopulation).toBe('12000');
+        });
     });
 
     describe('goToFacilityList', function() {
@@ -187,6 +197,57 @@ describe('FacilityViewController', function() {
             this.$rootScope.$apply();
 
             expect(this.notificationService.success).toHaveBeenCalledWith('adminFacilityView.saveFacility.success');
+        });
+
+        it('should keep the other extraData keys', function() {
+            this.vm.facility.extraData = {
+                isManagedExternally: false,
+                other: 'x',
+                catchmentPopulation: 250
+            };
+
+            this.vm.saveFacilityDetails();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.update.calls[0].args[0].extraData).toEqual({
+                isManagedExternally: false,
+                other: 'x',
+                catchmentPopulation: 250
+            });
+        });
+
+        it('should drop a cleared catchment population', function() {
+            this.vm.facility.extraData = {
+                isManagedExternally: false,
+                other: 'x',
+                catchmentPopulation: null
+            };
+
+            this.vm.saveFacilityDetails();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.update.calls[0].args[0].extraData).toEqual({
+                isManagedExternally: false,
+                other: 'x'
+            });
+        });
+
+        it('should save a catchment population of 0', function() {
+            this.vm.facility.extraData.catchmentPopulation = 0;
+
+            this.vm.saveFacilityDetails();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.update.calls[0].args[0].extraData.catchmentPopulation).toBe(0);
+        });
+
+        it('should save a facility without extraData', function() {
+            this.vm.facility.extraData = undefined;
+
+            this.vm.saveFacilityDetails();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.update).toHaveBeenCalledWith(this.vm.facility);
         });
     });
 
