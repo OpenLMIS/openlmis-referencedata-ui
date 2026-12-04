@@ -24,3 +24,6 @@
     <textarea id="description" ng-model="vm.facility.description" ng-disabled="vm.managedExternally"></textarea>
     <label for="facilityOperator">{{'adminFacilityAdd.facilityOperator' | message}}</label>
     <select id="facilityOperator" ng-model="vm.facility.operator" ng-options="facilityOperator as facilityOperator.name for facilityOperator in vm.facilityOperators track by facilityOperator.id"></select>
+    <label for="catchmentPopulation">{{'adminFacilityAdd.catchmentPopulation' | message}}</label>
+    <input id="catchmentPopulation" positive-integer java-integer ng-model="vm.facility.extraData.catchmentPopulation" ng-disabled="vm.managedExternally" />
+    <p class="note">{{'adminFacilityAdd.catchmentPopulation.description' | message}}</p>

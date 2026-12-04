@@ -60,6 +60,7 @@
             vm.facilityOperators = facilityOperators;
             vm.facility.active = facility.active !== false;
             vm.facility.enabled = facility.enabled !== false;
+            vm.facility.extraData = vm.facility.extraData || {};
         }
 
         /**
@@ -88,6 +89,7 @@
 
         function doSave() {
             loadingModalService.open();
+            removeBlankCatchmentPopulation(vm.facility);
             return new FacilityRepository().create(vm.facility)
                 .then(function(facility) {
                     notificationService.success('adminFacilityAdd.facilityHasBeenSaved');
@@ -98,6 +100,14 @@
                     notificationService.error('adminFacilityAdd.failedToSaveFacility');
                     loadingModalService.close();
                 });
+        }
+
+        // The backend stores extraData as sent, so an emptied field would be saved as null.
+        function removeBlankCatchmentPopulation(facility) {
+            var value = facility.extraData.catchmentPopulation;
+            if (value === null || value === undefined || value === '') {
+                delete facility.extraData.catchmentPopulation;
+            }
         }
     }
 
