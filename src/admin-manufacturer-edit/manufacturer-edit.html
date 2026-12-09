@@ -1,0 +1,36 @@
+<div class="modal" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 ng-if="vm.editMode">{{'adminManufacturerEdit.editManufacturer.title' | message:({manufacturer: vm.manufacturer.code})}}</h1>
+                <h1 ng-if="!vm.editMode">{{'adminManufacturerEdit.addManufacturer.title' | message}}</h1>
+            </div>
+            <div class="modal-body">
+                <form id="manufacturer-edit-form" ng-submit="vm.save()">
+                    <label for="code">{{'adminManufacturerEdit.code' | message}}</label>
+                    <input type="text" id="code" ng-model="vm.manufacturer.code" required/>
+                    <label for="name">{{'adminManufacturerEdit.name' | message}}</label>
+                    <input type="text" id="name" ng-model="vm.manufacturer.name" maxlength="255" required/>
+                    <label for="countryCode">{{'adminManufacturerEdit.country' | message}}</label>
+                    <select id="countryCode"
+                            ng-model="vm.manufacturer.countryCode"
+                            ng-options="country.code as country.name for country in vm.countries"
+                            required>
+                    </select>
+                    <label for="active">
+                        <input id="active" type="checkbox" ng-model="vm.manufacturer.active"/>
+                        {{'adminManufacturerEdit.active' | message}}
+                    </label>
+                    <label for="address">{{'adminManufacturerEdit.address' | message}}</label>
+                    <textarea id="address" ng-model="vm.manufacturer.address" rows="3"></textarea>
+                    <label for="email">{{'adminManufacturerEdit.email' | message}}</label>
+                    <input type="email" id="email" ng-model="vm.manufacturer.email"/>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel" ng-click="vm.goToPreviousState()">{{'adminManufacturerEdit.cancel' | message}}</button>
+                <button class="primary" type="submit" form="manufacturer-edit-form">{{(vm.editMode ? 'adminManufacturerEdit.save' : 'adminManufacturerEdit.create') | message}}</button>
+            </div>
+        </div>
+    </div>
+</div>
