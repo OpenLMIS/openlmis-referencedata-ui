@@ -25,6 +25,8 @@
      */
     angular.module('admin-manufacturer-list', [
         'openlmis-admin',
+        'openlmis-modal',
+        'openlmis-offline',
         'openlmis-pagination',
         'openlmis-repository',
         'openlmis-rights',

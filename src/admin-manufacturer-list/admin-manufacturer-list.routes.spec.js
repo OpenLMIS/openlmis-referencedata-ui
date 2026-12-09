@@ -31,6 +31,7 @@ describe('openlmis.administration.manufacturers state', function() {
             this.isoCountryService = $injector.get('isoCountryService');
             this.offlineService = $injector.get('offlineService');
             this.paginationService = $injector.get('paginationService');
+            this.alertService = $injector.get('alertService');
         });
 
         this.acme = new this.ManufacturerDataBuilder()
@@ -61,6 +62,7 @@ describe('openlmis.administration.manufacturers state', function() {
             name: 'France'
         }];
         spyOn(this.isoCountryService, 'getCountries').andReturn(this.countries);
+        spyOn(this.alertService, 'error');
 
         this.$state.go('openlmis');
         this.$rootScope.$apply();
@@ -155,5 +157,47 @@ describe('openlmis.administration.manufacturers state', function() {
 
         expect(this.getResolvedValue('manufacturers')).toEqual([this.acme]);
         expect(this.ManufacturerResource.prototype.query).not.toHaveBeenCalled();
+    });
+
+    it('should tell an offline user the list was never cached instead of showing it empty', function() {
+        spyOn(this.offlineService, 'isOffline').andReturn(true);
+        this.ManufacturerResource.prototype.getAll.andReturn(this.$q.resolve([]));
+
+        this.goToUrl('/administration/manufacturers');
+
+        expect(this.alertService.error).toHaveBeenCalledWith('referencedataManufacturer.notCachedOfflineError');
+        expect(this.$state.current.name).not.toEqual('openlmis.administration.manufacturers');
+    });
+
+    it('should show an empty list online without an alert', function() {
+        this.ManufacturerResource.prototype.getAll.andReturn(this.$q.resolve([]));
+
+        this.goToUrl('/administration/manufacturers');
+
+        expect(this.alertService.error).not.toHaveBeenCalled();
+        expect(this.getResolvedValue('manufacturers')).toEqual([]);
+    });
+
+    it('should read manufacturers the cache stored wrapped after a save', function() {
+        spyOn(this.offlineService, 'isOffline').andReturn(true);
+        this.ManufacturerResource.prototype.getAll.andReturn(this.$q.resolve([
+            this.zeta,
+            {
+                id: this.acme.id,
+                object: this.acme
+            },
+            {
+                id: this.bocs.id,
+                _rev: '2-a',
+                object: {
+                    _id: this.bocs.id,
+                    object: this.bocs
+                }
+            }
+        ]));
+
+        this.goToUrl('/administration/manufacturers');
+
+        expect(this.getResolvedValue('manufacturers')).toEqual([this.acme, this.bocs, this.zeta]);
     });
 });

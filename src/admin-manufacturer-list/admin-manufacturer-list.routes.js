@@ -33,10 +33,19 @@
             controllerAs: 'vm',
             accessRights: [ADMINISTRATION_RIGHTS.MANUFACTURERS_MANAGE],
             resolve: {
-                manufacturers: function($stateParams, paginationService, ManufacturerResource) {
+                manufacturers: function($q, $stateParams, paginationService, offlineService, alertService,
+                    ManufacturerResource) {
                     return paginationService.registerList(null, $stateParams, function(stateParams) {
                         return new ManufacturerResource().getAll()
-                            .then(function(manufacturers) {
+                            .then(function(documents) {
+                                var manufacturers = unwrapCachedDocuments(documents);
+
+                                // Offline, a cache that was never filled reads as an empty list.
+                                if (!manufacturers.length && offlineService.isOffline()) {
+                                    alertService.error('referencedataManufacturer.notCachedOfflineError');
+                                    return $q.reject();
+                                }
+
                                 return sortByName(filterManufacturers(manufacturers, stateParams));
                             });
                     });
@@ -46,6 +55,22 @@
                 }
             }
         });
+    }
+
+    // The cached resource stores a created or updated manufacturer as {id, object: …}, nested once more when it
+    // wasn't cached yet. The next online load replaces it with the plain record.
+    function unwrapCachedDocuments(documents) {
+        return documents
+            .map(function(document) {
+                var manufacturer = document;
+                while (manufacturer && manufacturer.object) {
+                    manufacturer = manufacturer.object;
+                }
+                return manufacturer;
+            })
+            .filter(function(manufacturer) {
+                return manufacturer && typeof manufacturer.name === 'string';
+            });
     }
 
     // The whole list is loaded and filtered here, so the screen works the same offline, from the cached copy.
