@@ -1,0 +1,60 @@
+<h2>{{'adminManufacturerList.manufacturers' | message}}</h2>
+<section class="openlmis-table-container">
+    <button id="add-manufacturer" class="add" ui-sref="openlmis.administration.manufacturers.edit">
+        {{'adminManufacturerList.add' | message}}
+    </button>
+    <form ng-submit="vm.search()">
+        <fieldset class="form-group">
+            <label for="name">{{'adminManufacturerList.name' | message}}</label>
+            <input type="text" id="name" ng-model="vm.name"/>
+        </fieldset>
+        <fieldset class="form-group">
+            <label for="countryCode">{{'adminManufacturerList.country' | message}}</label>
+            <select id="countryCode" ng-model="vm.countryCode">
+                <option value="">{{'adminManufacturerList.all' | message}}</option>
+                <option value="ZZ">{{'adminManufacturerList.countryUnknown' | message}}</option>
+                <option ng-repeat="country in vm.countries" value="{{country.code}}">{{country.name}}</option>
+            </select>
+        </fieldset>
+        <fieldset class="form-group">
+            <label for="active">{{'adminManufacturerList.active' | message}}</label>
+            <select id="active" ng-model="vm.active">
+                <option value="">{{'adminManufacturerList.all' | message}}</option>
+                <option value="true">{{'adminManufacturerList.activeOnly' | message}}</option>
+                <option value="false">{{'adminManufacturerList.inactiveOnly' | message}}</option>
+            </select>
+        </fieldset>
+        <input type="submit" value="{{'adminManufacturerList.search' | message}}"/>
+    </form>
+    <table>
+        <caption ng-if="vm.manufacturers.length === 0">
+            {{'adminManufacturerList.noManufacturers' | message}}
+        </caption>
+        <thead>
+        <tr>
+            <th>{{'adminManufacturerList.code' | message}}</th>
+            <th>{{'adminManufacturerList.name' | message}}</th>
+            <th>{{'adminManufacturerList.country' | message}}</th>
+            <th>{{'adminManufacturerList.active' | message}}</th>
+            <th>{{'adminManufacturerList.actions' | message}}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr ng-repeat="manufacturer in vm.manufacturersPage">
+            <td>{{manufacturer.code}}</td>
+            <td>{{manufacturer.name}}</td>
+            <td>{{vm.getCountryName(manufacturer.countryCode)}}</td>
+            <td><openlmis-ok-icon show="manufacturer.active"></openlmis-ok-icon></td>
+            <td>
+                <button ui-sref="openlmis.administration.manufacturers.edit({id: manufacturer.id})">
+                    {{'adminManufacturerList.edit' | message}}
+                </button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <openlmis-pagination
+        list="vm.manufacturers"
+        paged-list="vm.manufacturersPage">
+    <openlmis-pagination/>
+</section>
