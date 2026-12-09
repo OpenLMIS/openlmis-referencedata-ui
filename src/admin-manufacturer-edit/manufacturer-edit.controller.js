@@ -115,8 +115,7 @@
                         })
                         .catch(function(response) {
                             loadingModalService.close();
-                            notificationService.error(response && response.data && response.data.message ?
-                                response.data.message : messagePrefix + '.failure');
+                            notificationService.error(getServerMessage(response) || messagePrefix + '.failure');
                         });
                 });
         }
@@ -124,6 +123,11 @@
         function getSavePromise(body) {
             var resource = new ManufacturerResource();
             return vm.editMode ? resource.update(body) : resource.create(body);
+        }
+
+        // The cached resource wraps every response body, error bodies included, in a content field.
+        function getServerMessage(response) {
+            return response && response.data && response.data.content && response.data.content.message;
         }
 
         // The server rejects an empty e-mail as malformed, so blank optional fields are sent as null.

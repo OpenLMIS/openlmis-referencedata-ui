@@ -166,8 +166,13 @@ describe('ManufacturerEditController', function() {
                 this.vm.save();
                 this.confirmDeferred.resolve();
                 this.saveDeferred.reject({
+                    status: 400,
                     data: {
-                        message: 'A manufacturer with this code already exists'
+                        content: {
+                            messageKey: 'referenceData.error.manufacturer.code.duplicated',
+                            message: 'A manufacturer with this code already exists'
+                        },
+                        status: 400
                     }
                 });
                 this.$rootScope.$apply();
