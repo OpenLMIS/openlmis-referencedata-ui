@@ -49,6 +49,11 @@ describe('isoCountryService', function() {
         },
         'pt-BR': {
             DE: 'Alemanha'
+        },
+        nl: {
+            AN: 'Curaçao',
+            CW: 'Curaçao',
+            DE: 'Duitsland'
         }
     };
 
@@ -147,6 +152,27 @@ describe('isoCountryService', function() {
             expect(names).toEqual(names.slice().sort(function(left, right) {
                 return left.localeCompare(right);
             }));
+        });
+
+        it('should add the code to names that several codes share', function() {
+            this.locale = 'nl';
+
+            var countries = this.isoCountryService.getCountries();
+
+            expect(countries).toContain({
+                code: 'AN',
+                name: 'Curaçao (AN)'
+            });
+
+            expect(countries).toContain({
+                code: 'CW',
+                name: 'Curaçao (CW)'
+            });
+
+            expect(countries).toContain({
+                code: 'DE',
+                name: 'Duitsland'
+            });
         });
 
         it('should list the codes when the browser cannot name regions', function() {

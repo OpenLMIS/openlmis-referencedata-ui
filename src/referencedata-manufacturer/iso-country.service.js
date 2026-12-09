@@ -67,15 +67,28 @@
          * @methodOf referencedata-manufacturer.isoCountryService
          * @name getCountries
          *
-         * @return {Array} every code with its name, as {code, name}, sorted by name
+         * @return {Array} every code with its name, as {code, name}, sorted by name; a name that several codes share
+         *                 (a browser names both AN and CW Curaçao) carries the code
          */
         function getCountries() {
-            return ISO_COUNTRY_CODES
-                .map(function(code) {
+            var countries = ISO_COUNTRY_CODES.map(function(code) {
                     return {
                         code: code,
                         name: getName(code)
                     };
+                }),
+                countByName = {};
+
+            countries.forEach(function(country) {
+                countByName[country.name] = (countByName[country.name] || 0) + 1;
+            });
+
+            return countries
+                .map(function(country) {
+                    return countByName[country.name] > 1 ? {
+                        code: country.code,
+                        name: country.name + ' (' + country.code + ')'
+                    } : country;
                 })
                 .sort(function(left, right) {
                     return left.name.localeCompare(right.name);
