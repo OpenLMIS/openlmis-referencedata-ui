@@ -41,9 +41,11 @@
                         })
                         .catch(function() {
                             alertService.error('adminManufacturerEdit.notFound');
-                            // Not the state tracker: a failed transition records nothing, so its previous state
-                            // can be an earlier edit modal rather than this list.
-                            $state.go('openlmis.administration.manufacturers', getListParams($stateParams));
+                            // A failed transition leaves the state tracker's previous state stale, so the list is
+                            // named here. Reloading it lets the transition finish and close the loading modal.
+                            $state.go('openlmis.administration.manufacturers', getListParams($stateParams), {
+                                reload: 'openlmis.administration.manufacturers'
+                            });
                             return $q.reject();
                         });
                 }

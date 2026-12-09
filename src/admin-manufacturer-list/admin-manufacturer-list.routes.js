@@ -57,8 +57,8 @@
         });
     }
 
-    // The cached resource stores a created or updated manufacturer as {id, object: …}, nested once more when it
-    // wasn't cached yet. The next online load replaces it with the plain record.
+    // After a save the cached resource stores {id, object: …}: the new record on create, the previously stored one on
+    // update (nested once more when it wasn't cached). The next online load replaces it with the plain record.
     function unwrapCachedDocuments(documents) {
         return documents
             .map(function(document) {

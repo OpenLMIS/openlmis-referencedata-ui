@@ -28,7 +28,6 @@ describe('openlmis.administration.manufacturers.edit state', function() {
             this.$q = $injector.get('$q');
             this.$rootScope = $injector.get('$rootScope');
             this.alertService = $injector.get('alertService');
-            this.stateTrackerService = $injector.get('stateTrackerService');
             this.ManufacturerResource = $injector.get('ManufacturerResource');
             this.ManufacturerDataBuilder = $injector.get('ManufacturerDataBuilder');
         });
@@ -37,7 +36,6 @@ describe('openlmis.administration.manufacturers.edit state', function() {
         this.manufacturer = new this.ManufacturerDataBuilder().build();
 
         spyOn(this.alertService, 'error');
-        spyOn(this.stateTrackerService, 'goToPreviousState');
         spyOn(this.$state, 'go');
         spyOn(this.ManufacturerResource.prototype, 'get');
 
@@ -49,8 +47,8 @@ describe('openlmis.administration.manufacturers.edit state', function() {
                 this.$q, this.$state, {
                     id: id,
                     name: 'ac',
-                    page: 1,
-                    size: 10
+                    page: '1',
+                    size: '10'
                 }, this.alertService, this.ManufacturerResource
             )).then(function(manufacturer) {
                 test.resolved = manufacturer;
@@ -96,11 +94,11 @@ describe('openlmis.administration.manufacturers.edit state', function() {
         expect(this.alertService.error).toHaveBeenCalledWith('adminManufacturerEdit.notFound');
         expect(this.$state.go).toHaveBeenCalledWith('openlmis.administration.manufacturers', {
             name: 'ac',
-            page: 1,
-            size: 10
+            page: '1',
+            size: '10'
+        }, {
+            reload: 'openlmis.administration.manufacturers'
         });
-
-        expect(this.stateTrackerService.goToPreviousState).not.toHaveBeenCalled();
     });
 
     it('should report a failed request and go to the list', function() {
@@ -112,8 +110,10 @@ describe('openlmis.administration.manufacturers.edit state', function() {
         expect(this.alertService.error).toHaveBeenCalledWith('adminManufacturerEdit.notFound');
         expect(this.$state.go).toHaveBeenCalledWith('openlmis.administration.manufacturers', {
             name: 'ac',
-            page: 1,
-            size: 10
+            page: '1',
+            size: '10'
+        }, {
+            reload: 'openlmis.administration.manufacturers'
         });
     });
 });
