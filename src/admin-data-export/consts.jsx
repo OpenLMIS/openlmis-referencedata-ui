@@ -19,6 +19,10 @@ export const TYPE_OF_EXPORTS = [
         name: "admin.dataExport.types.products"
     },
     {
+        value: "Manufacturer",
+        name: "admin.dataExport.types.manufacturers"
+    },
+    {
         value: "Facility",
         name: "admin.dataExport.types.facilities"
     },
@@ -52,6 +56,11 @@ export const DATA_EXPORT = [
             "type": "Product",
             "id": "tradeItem.csv",
             "name": "tradeItem.csv"
+        },
+        {
+            "type": "Manufacturer",
+            "id": "manufacturer.csv",
+            "name": "manufacturer.csv"
         },
         {
             "type": "Facility",

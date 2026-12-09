@@ -21,6 +21,11 @@ export const TYPE_OF_IMPORTS = [
         info: "admin.dataImport.types.products.info"
     },
     {
+        value: "Manufacturer",
+        name: "admin.dataImport.types.manufacturers",
+        info: "admin.dataImport.types.manufacturers.info"
+    },
+    {
         value: "Facility",
         name: "admin.dataImport.types.facilities",
         info: "admin.dataImport.types.facilities.info"
