@@ -130,7 +130,6 @@
             return response && response.data && response.data.content && response.data.content.message;
         }
 
-        // The server rejects an empty e-mail as malformed, so blank optional fields are sent as null.
         function toRequestBody(source) {
             var body = angular.copy(source);
             body.email = blankToNull(body.email);
