@@ -10,18 +10,16 @@
         </fieldset>
         <fieldset class="form-group">
             <label for="countryCode">{{'adminManufacturerList.country' | message}}</label>
-            <select id="countryCode" ng-model="vm.countryCode">
-                <option value="">{{'adminManufacturerList.all' | message}}</option>
-                <option value="ZZ">{{'adminManufacturerList.countryUnknown' | message}}</option>
-                <option ng-repeat="country in vm.countries" value="{{country.code}}">{{country.name}}</option>
+            <select id="countryCode"
+                    ng-model="vm.countryCode"
+                    ng-options="country.code as country.name for country in vm.countryOptions">
             </select>
         </fieldset>
         <fieldset class="form-group">
             <label for="active">{{'adminManufacturerList.active' | message}}</label>
-            <select id="active" ng-model="vm.active">
-                <option value="">{{'adminManufacturerList.all' | message}}</option>
-                <option value="true">{{'adminManufacturerList.activeOnly' | message}}</option>
-                <option value="false">{{'adminManufacturerList.inactiveOnly' | message}}</option>
+            <select id="active"
+                    ng-model="vm.active"
+                    ng-options="option.value as option.name for option in vm.activeOptions">
             </select>
         </fieldset>
         <input type="submit" value="{{'adminManufacturerList.search' | message}}"/>

@@ -28,9 +28,13 @@
         .module('admin-manufacturer-list')
         .controller('ManufacturerListController', controller);
 
-    controller.$inject = ['$state', '$stateParams', 'isoCountryService', 'manufacturers', 'countries'];
+    controller.$inject = [
+        '$state', '$stateParams', 'messageService', 'isoCountryService', 'UNKNOWN_COUNTRY_CODE', 'manufacturers',
+        'countries'
+    ];
 
-    function controller($state, $stateParams, isoCountryService, manufacturers, countries) {
+    function controller($state, $stateParams, messageService, isoCountryService, UNKNOWN_COUNTRY_CODE, manufacturers,
+                        countries) {
 
         var vm = this;
 
@@ -71,6 +75,29 @@
          */
         vm.countries = undefined;
 
+        /**
+         * @ngdoc property
+         * @propertyOf admin-manufacturer-list.controller:ManufacturerListController
+         * @name countryOptions
+         * @type {Array}
+         *
+         * @description
+         * The country filter's options: the unknown country, so manufacturers to correct can be found, then the
+         * countries.
+         */
+        vm.countryOptions = undefined;
+
+        /**
+         * @ngdoc property
+         * @propertyOf admin-manufacturer-list.controller:ManufacturerListController
+         * @name activeOptions
+         * @type {Array}
+         *
+         * @description
+         * The active filter's options, valued as the URL carries them.
+         */
+        vm.activeOptions = undefined;
+
         vm.name = undefined;
         vm.countryCode = undefined;
         vm.active = undefined;
@@ -78,6 +105,17 @@
         function onInit() {
             vm.manufacturers = manufacturers;
             vm.countries = countries;
+            vm.countryOptions = [{
+                code: UNKNOWN_COUNTRY_CODE,
+                name: isoCountryService.getName(UNKNOWN_COUNTRY_CODE)
+            }].concat(countries);
+            vm.activeOptions = [{
+                value: 'true',
+                name: messageService.get('adminManufacturerList.activeOnly')
+            }, {
+                value: 'false',
+                name: messageService.get('adminManufacturerList.inactiveOnly')
+            }];
             vm.name = $stateParams.name;
             vm.countryCode = $stateParams.countryCode;
             vm.active = $stateParams.active;

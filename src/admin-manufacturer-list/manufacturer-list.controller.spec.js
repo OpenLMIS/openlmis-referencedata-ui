@@ -22,6 +22,7 @@ describe('ManufacturerListController', function() {
             this.$controller = $injector.get('$controller');
             this.$state = $injector.get('$state');
             this.isoCountryService = $injector.get('isoCountryService');
+            this.messageService = $injector.get('messageService');
             this.ManufacturerDataBuilder = $injector.get('ManufacturerDataBuilder');
         });
 
@@ -41,6 +42,13 @@ describe('ManufacturerListController', function() {
             active: 'false'
         };
 
+        spyOn(this.messageService, 'get').andCallFake(function(key) {
+            return 'msg:' + key;
+        });
+        spyOn(this.isoCountryService, 'getName').andCallFake(function(code) {
+            return code === 'ZZ' ? 'Country unknown, please update' : code;
+        });
+
         this.vm = this.$controller('ManufacturerListController', {
             manufacturers: this.manufacturers,
             countries: this.countries,
@@ -56,6 +64,26 @@ describe('ManufacturerListController', function() {
         it('should expose manufacturers and countries', function() {
             expect(this.vm.manufacturers).toEqual(this.manufacturers);
             expect(this.vm.countries).toEqual(this.countries);
+        });
+
+        it('should offer the unknown country before the countries', function() {
+            expect(this.vm.countryOptions).toEqual([{
+                code: 'ZZ',
+                name: 'Country unknown, please update'
+            }, {
+                code: 'FR',
+                name: 'France'
+            }]);
+        });
+
+        it('should offer active and inactive as the URL values', function() {
+            expect(this.vm.activeOptions).toEqual([{
+                value: 'true',
+                name: 'msg:adminManufacturerList.activeOnly'
+            }, {
+                value: 'false',
+                name: 'msg:adminManufacturerList.inactiveOnly'
+            }]);
         });
 
         it('should keep the filters from the URL', function() {
@@ -107,8 +135,6 @@ describe('ManufacturerListController', function() {
     describe('getCountryName', function() {
 
         it('should name the country through the country service', function() {
-            spyOn(this.isoCountryService, 'getName').andReturn('Country unknown, please update');
-
             expect(this.vm.getCountryName('ZZ')).toEqual('Country unknown, please update');
             expect(this.isoCountryService.getName).toHaveBeenCalledWith('ZZ');
         });
