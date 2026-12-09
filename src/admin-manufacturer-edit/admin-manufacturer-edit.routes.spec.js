@@ -38,6 +38,7 @@ describe('openlmis.administration.manufacturers.edit state', function() {
 
         spyOn(this.alertService, 'error');
         spyOn(this.stateTrackerService, 'goToPreviousState');
+        spyOn(this.$state, 'go');
         spyOn(this.ManufacturerResource.prototype, 'get');
 
         this.resolveManufacturer = function(id) {
@@ -45,9 +46,12 @@ describe('openlmis.administration.manufacturers.edit state', function() {
 
             test.resolved = 'pending';
             this.$q.when(this.state.resolve.manufacturer(
-                this.$q, {
-                    id: id
-                }, this.alertService, this.stateTrackerService, this.ManufacturerResource
+                this.$q, this.$state, {
+                    id: id,
+                    name: 'ac',
+                    page: 1,
+                    size: 10
+                }, this.alertService, this.ManufacturerResource
             )).then(function(manufacturer) {
                 test.resolved = manufacturer;
             }, function() {
@@ -83,22 +87,33 @@ describe('openlmis.administration.manufacturers.edit state', function() {
         expect(this.resolved).toEqual(this.manufacturer);
     });
 
-    it('should report a manufacturer that could not be loaded and go back', function() {
+    it('should report a manufacturer that could not be loaded and go to the list it was opened from', function() {
         this.ManufacturerResource.prototype.get.andReturn(this.$q.resolve(undefined));
 
         this.resolveManufacturer('bad');
 
         expect(this.resolved).toEqual('rejected');
         expect(this.alertService.error).toHaveBeenCalledWith('adminManufacturerEdit.notFound');
-        expect(this.stateTrackerService.goToPreviousState).toHaveBeenCalled();
+        expect(this.$state.go).toHaveBeenCalledWith('openlmis.administration.manufacturers', {
+            name: 'ac',
+            page: 1,
+            size: 10
+        });
+
+        expect(this.stateTrackerService.goToPreviousState).not.toHaveBeenCalled();
     });
 
-    it('should report a failed request and go back', function() {
+    it('should report a failed request and go to the list', function() {
         this.ManufacturerResource.prototype.get.andReturn(this.$q.reject());
 
         this.resolveManufacturer('bad');
 
         expect(this.resolved).toEqual('rejected');
         expect(this.alertService.error).toHaveBeenCalledWith('adminManufacturerEdit.notFound');
+        expect(this.$state.go).toHaveBeenCalledWith('openlmis.administration.manufacturers', {
+            name: 'ac',
+            page: 1,
+            size: 10
+        });
     });
 });

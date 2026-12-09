@@ -29,7 +29,7 @@
             url: '/edit/:id',
             accessRights: [ADMINISTRATION_RIGHTS.MANUFACTURERS_MANAGE],
             resolve: {
-                manufacturer: function($q, $stateParams, alertService, stateTrackerService, ManufacturerResource) {
+                manufacturer: function($q, $state, $stateParams, alertService, ManufacturerResource) {
                     if (!$stateParams.id) {
                         return undefined;
                     }
@@ -41,12 +41,20 @@
                         })
                         .catch(function() {
                             alertService.error('adminManufacturerEdit.notFound');
-                            stateTrackerService.goToPreviousState();
+                            // Not the state tracker: a failed transition records nothing, so its previous state
+                            // can be an earlier edit modal rather than this list.
+                            $state.go('openlmis.administration.manufacturers', getListParams($stateParams));
                             return $q.reject();
                         });
                 }
             },
             parentResolves: []
         });
+    }
+
+    function getListParams(stateParams) {
+        var params = angular.copy(stateParams);
+        delete params.id;
+        return params;
     }
 })();
