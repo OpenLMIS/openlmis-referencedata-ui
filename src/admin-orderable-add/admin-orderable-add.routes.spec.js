@@ -32,17 +32,20 @@ describe('openlmis.administration.orderables.add state', function() {
             this.ManufacturerDataBuilder = $injector.get('ManufacturerDataBuilder');
             this.CommodityTypeDataBuilder = $injector.get('CommodityTypeDataBuilder');
             this.PageDataBuilder = $injector.get('PageDataBuilder');
-            this.UserDataBuilder = $injector.get('UserDataBuilder');
+            this.AuthUserDataBuilder = $injector.get('AuthUserDataBuilder');
             this.permissionService = $injector.get('permissionService');
             this.authorizationService = $injector.get('authorizationService');
+            this.ADMINISTRATION_RIGHTS = $injector.get('ADMINISTRATION_RIGHTS');
         });
+
+        this.user = new this.AuthUserDataBuilder().build();
 
         this.manufacturers = [new this.ManufacturerDataBuilder().build()];
         this.commodityTypes = [new this.CommodityTypeDataBuilder().build()];
 
         spyOn(this.paginationService, 'registerUrl').andReturn(this.$q.resolve());
         spyOn(this.ProgramResource.prototype, 'query').andReturn(this.$q.resolve([]));
-        spyOn(this.authorizationService, 'getUser').andReturn(new this.UserDataBuilder().build());
+        spyOn(this.authorizationService, 'getUser').andReturn(this.user);
         spyOn(this.permissionService, 'hasPermissionWithAnyProgramAndAnyFacility').andReturn(this.$q.resolve());
         spyOn(this.ManufacturerResource.prototype, 'getAll').andReturn(this.$q.resolve(this.manufacturers));
         spyOn(this.CommodityTypeResource.prototype, 'query').andReturn(this.$q.resolve(
@@ -51,8 +54,10 @@ describe('openlmis.administration.orderables.add state', function() {
                 .build()
         ));
 
-        this.$location.url('/administration/orderables/add');
-        this.$rootScope.$apply();
+        this.goToAdd = function() {
+            this.$location.url('/administration/orderables/add');
+            this.$rootScope.$apply();
+        };
 
         this.getResolvedValue = function(name) {
             return this.$state.$current.locals.globals[name];
@@ -60,15 +65,37 @@ describe('openlmis.administration.orderables.add state', function() {
     });
 
     it('should be available under \'administration/orderables/add\'', function() {
+        this.goToAdd();
+
         expect(this.$state.current.name).toEqual('openlmis.administration.orderables.add');
     });
 
     it('should resolve no trade item, no other products and the select options', function() {
+        this.goToAdd();
+
         expect(this.getResolvedValue('tradeItem')).toBeUndefined();
         expect(this.getResolvedValue('otherProducts')).toEqual([]);
         expect(this.getResolvedValue('manufacturers')).toEqual(this.manufacturers);
         expect(this.getResolvedValue('commodityTypes')).toEqual(this.commodityTypes);
+    });
+
+    it('should resolve canEditTradeItem as true with ORDERABLES_MANAGE', function() {
+        this.goToAdd();
+
         expect(this.getResolvedValue('canEditTradeItem')).toBe(true);
+        expect(this.permissionService.hasPermissionWithAnyProgramAndAnyFacility).toHaveBeenCalledWith(
+            this.user.user_id, {
+                right: this.ADMINISTRATION_RIGHTS.ORDERABLES_MANAGE
+            }
+        );
+    });
+
+    it('should resolve canEditTradeItem as false without ORDERABLES_MANAGE', function() {
+        this.permissionService.hasPermissionWithAnyProgramAndAnyFacility.andReturn(this.$q.reject());
+
+        this.goToAdd();
+
+        expect(this.getResolvedValue('canEditTradeItem')).toBe(false);
     });
 
 });

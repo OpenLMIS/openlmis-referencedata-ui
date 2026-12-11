@@ -246,11 +246,13 @@ describe('OrderableAddEditGeneralController', function() {
         });
 
         it('should keep the created trade item id for a second save', function() {
-            var test = this;
+            var test = this,
+                passedIds = [];
             this.tradeItem = undefined;
             this.orderable.identifiers = {};
             this.initController();
             this.orderableTradeItemService.saveTradeItem.andCallFake(function(orderable) {
+                passedIds.push(orderable.identifiers.tradeItem);
                 orderable.identifiers.tradeItem = orderable.identifiers.tradeItem || 'created-id';
                 return test.$q.resolve(orderable);
             });
@@ -261,8 +263,7 @@ describe('OrderableAddEditGeneralController', function() {
             this.vm.saveOrderable();
             this.$rootScope.$apply();
 
-            expect(this.orderableTradeItemService.saveTradeItem.calls[1].args[0].identifiers.tradeItem)
-                .toEqual('created-id');
+            expect(passedIds).toEqual([undefined, 'created-id']);
         });
 
         it('should redirect to the list view on success', function() {
