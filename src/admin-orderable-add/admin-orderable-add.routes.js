@@ -44,6 +44,34 @@
                     return {
                         roundToZero: false
                     };
+                },
+                tradeItem: function() {
+                    return undefined;
+                },
+                otherProducts: function() {
+                    return [];
+                },
+                manufacturers: function(ManufacturerResource) {
+                    return new ManufacturerResource().getAll();
+                },
+                commodityTypes: function(CommodityTypeResource) {
+                    return new CommodityTypeResource().query()
+                        .then(function(page) {
+                            return page.content;
+                        });
+                },
+                canEditTradeItem: function(authorizationService, permissionService, ADMINISTRATION_RIGHTS) {
+                    var user = authorizationService.getUser();
+                    return permissionService
+                        .hasPermissionWithAnyProgramAndAnyFacility(user.user_id, {
+                            right: ADMINISTRATION_RIGHTS.ORDERABLES_MANAGE
+                        })
+                        .then(function() {
+                            return true;
+                        })
+                        .catch(function() {
+                            return false;
+                        });
                 }
             }
         });

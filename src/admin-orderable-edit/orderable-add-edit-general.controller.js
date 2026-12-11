@@ -30,11 +30,13 @@
 
     controller.$inject = [
         'orderable', '$state', 'OrderableResource', 'FunctionDecorator', 'successNotificationKey',
-        'errorNotificationKey', 'orderableListRelativePath'
+        'errorNotificationKey', 'orderableListRelativePath', 'tradeItem', 'manufacturers', 'commodityTypes',
+        'canEditTradeItem', 'otherProducts', 'orderableTradeItemService'
     ];
 
     function controller(orderable, $state, OrderableResource, FunctionDecorator, successNotificationKey,
-                        errorNotificationKey, orderableListRelativePath) {
+                        errorNotificationKey, orderableListRelativePath, tradeItem, manufacturers, commodityTypes,
+                        canEditTradeItem, otherProducts, orderableTradeItemService) {
 
         var vm = this,
             isNew;
@@ -57,8 +59,22 @@
          * Method that is executed on initiating OrderableAddEditGeneralController.
          */
         function onInit() {
+            var currentCommodityType = orderableTradeItemService.getCurrentCommodityType(tradeItem, commodityTypes);
+
             vm.orderable = orderable;
             isNew = !orderable.id;
+
+            vm.isGenericProduct = orderableTradeItemService.isGenericProduct(orderable);
+            vm.canEditTradeItem = canEditTradeItem;
+            vm.manufacturerId = tradeItem && tradeItem.manufacturer ? tradeItem.manufacturer.id : undefined;
+            vm.manufacturerOptions = orderableTradeItemService.getManufacturerOptions(manufacturers, vm.manufacturerId);
+            vm.commodityTypeId = currentCommodityType ? currentCommodityType.id : undefined;
+            vm.commodityTypes = _.sortBy(commodityTypes, function(commodityType) {
+                return commodityType.name.toLowerCase();
+            });
+            vm.otherProductNames = otherProducts.map(function(product) {
+                return product.fullProductName + ' (' + product.productCode + ')';
+            }).join(', ');
         }
 
         /**
@@ -81,11 +97,22 @@
          * @name saveOrderable
          *
          * @description
-         * Updates the orderable and return to the orderable list on success.
+         * Saves the selected manufacturer and generic product on the product's trade item, then updates the
+         * orderable and returns to the orderable list on success.
          */
         function saveOrderable() {
-            return new OrderableResource()
-                .update(vm.orderable)
+            return orderableTradeItemService
+                .saveTradeItem(vm.orderable, {
+                    manufacturerId: vm.manufacturerId,
+                    commodityTypeId: vm.commodityTypeId
+                }, {
+                    tradeItem: tradeItem,
+                    commodityTypes: commodityTypes,
+                    canEdit: canEditTradeItem
+                })
+                .then(function() {
+                    return new OrderableResource().update(vm.orderable);
+                })
                 .then(function(orderable) {
                     if (isNew) {
                         $state.go('^.edit.general', {
