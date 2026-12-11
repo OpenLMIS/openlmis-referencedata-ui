@@ -72,9 +72,6 @@
                     tradeItem: function(orderable, orderableTradeItemService) {
                         return orderableTradeItemService.getTradeItem(orderable);
                     },
-                    otherProducts: function(orderable, orderableTradeItemService) {
-                        return orderableTradeItemService.getOtherProducts(orderable);
-                    },
                     manufacturers: function(orderable, orderableTradeItemService, ManufacturerResource) {
                         if (orderableTradeItemService.isGenericProduct(orderable)) {
                             return [];

@@ -48,9 +48,6 @@
                 tradeItem: function() {
                     return undefined;
                 },
-                otherProducts: function() {
-                    return [];
-                },
                 manufacturers: function(ManufacturerResource) {
                     return new ManufacturerResource().getAll();
                 },

@@ -108,12 +108,10 @@ describe('openlmis.administration.orderables.edit route', function() {
         spyOn(this.permissionService, 'hasPermissionWithAnyProgramAndAnyFacility').andReturn(this.$q.resolve());
 
         this.tradeItem = new this.TradeItemDataBuilder().build();
-        this.otherProducts = [new this.OrderableDataBuilder().buildJson()];
         this.manufacturers = [new this.ManufacturerDataBuilder().build()];
         this.commodityTypes = [new this.CommodityTypeDataBuilder().build()];
 
         spyOn(this.orderableTradeItemService, 'getTradeItem').andReturn(this.$q.resolve(this.tradeItem));
-        spyOn(this.orderableTradeItemService, 'getOtherProducts').andReturn(this.$q.resolve(this.otherProducts));
         spyOn(this.ManufacturerResource.prototype, 'getAll').andReturn(this.$q.resolve(this.manufacturers));
         spyOn(this.CommodityTypeResource.prototype, 'query').andReturn(this.$q.resolve(
             new this.PageDataBuilder()
@@ -165,11 +163,10 @@ describe('openlmis.administration.orderables.edit route', function() {
             expect(this.orderableTradeItemService.getTradeItem).toHaveBeenCalledWith(this.orderable);
         });
 
-        it('should resolve the other products of the trade item', function() {
+        it('should not look up the other products of the trade item', function() {
             this.goToState('/general');
 
-            expect(this.getResolvedValue('otherProducts')).toEqual(this.otherProducts);
-            expect(this.orderableTradeItemService.getOtherProducts).toHaveBeenCalledWith(this.orderable);
+            expect(this.getResolvedValue('otherProducts')).toBeUndefined();
         });
 
         it('should resolve manufacturers and commodity types', function() {
