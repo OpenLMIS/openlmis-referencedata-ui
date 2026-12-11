@@ -3,6 +3,7 @@
 
 New functionality:
 * [OLMIS-8430](https://openlmis.atlassian.net/browse/OLMIS-8430): Added Administration > Manufacturers: a list with name, country and active filters, which works offline from the last list loaded online, and a modal to add and edit a manufacturer. Added manufacturer.csv to Data Import and Data Export, and the MANUFACTURERS_MANAGE right as `ADMINISTRATION_RIGHTS.MANUFACTURERS_MANAGE`. The Administration menu now opens offline for screens that support it.
+* [OLMIS-8430](https://openlmis.atlassian.net/browse/OLMIS-8430): Administration > Products > Edit and Add Product set the product's manufacturer and generic product, saved on its trade item, which is created when the product has none.
 * [OLMIS-8478](https://openlmis.atlassian.net/browse/OLMIS-8478): Added the vaccine forecasting rights as the `VACCINE_FORECAST_RIGHTS` constant, and their names on the role screens: Prepare, Submit, Authorize and Approve Vaccine Forecast, and Manage Vaccine Forecasting.
 
 Improvements:
