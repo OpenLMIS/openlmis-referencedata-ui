@@ -406,7 +406,7 @@ describe('orderableTradeItemService', function() {
             expect(this.updateSpy.callCount).toBe(1);
         });
 
-        it('should compare the next save with the trade item the previous one saved', function() {
+        it('should compare the next save with what the previous one saved', function() {
             this.save(this.orderable, {
                 manufacturerId: this.boc.id,
                 commodityTypeId: this.bcg.id
@@ -426,6 +426,82 @@ describe('orderableTradeItemService', function() {
             expect(this.updateSpy.calls[1].args[0].manufacturer).toEqual({
                 id: this.acme.id
             });
+        });
+
+        it('should send nothing when a save is retried after keeping a change made meanwhile', function() {
+            var selection = {
+                manufacturerId: this.acme.id,
+                commodityTypeId: this.polio.id
+            };
+            this.tradeItem.manufacturer = {
+                id: this.boc.id,
+                code: this.boc.code,
+                name: this.boc.name
+            };
+
+            this.save(this.orderable, selection);
+            this.tradeItem.classifications[0].classificationId = '51201616';
+            this.save(this.orderable, selection);
+
+            expect(this.updateSpy.callCount).toBe(1);
+        });
+
+        it('should keep a change made meanwhile when a retried save changes the other field again', function() {
+            this.tradeItem.manufacturer = {
+                id: this.boc.id,
+                code: this.boc.code,
+                name: this.boc.name
+            };
+
+            this.save(this.orderable, {
+                manufacturerId: this.acme.id,
+                commodityTypeId: this.polio.id
+            });
+            this.tradeItem.classifications[0].classificationId = '51201616';
+            this.save(this.orderable, {
+                manufacturerId: this.acme.id,
+                commodityTypeId: this.bcg.id
+            });
+
+            expect(this.updateSpy.callCount).toBe(2);
+            expect(this.updateSpy.calls[1].args[0].manufacturer).toEqual({
+                id: this.boc.id
+            });
+        });
+
+        it('should not clear another system when a cleared generic product is saved again', function() {
+            var selection = {
+                manufacturerId: this.acme.id
+            };
+            this.tradeItem.classifications = [{
+                classificationSystem: 'UNSPSC',
+                classificationId: '51201647'
+            }, {
+                classificationSystem: 'GS1',
+                classificationId: '10000001'
+            }];
+            this.context.tradeItem = angular.copy(this.tradeItem);
+
+            this.save(this.orderable, selection);
+            this.tradeItem.classifications = this.sentBody().classifications;
+            this.save(this.orderable, selection);
+
+            expect(this.updateSpy.callCount).toBe(1);
+            expect(this.tradeItem.classifications).toEqual([{
+                classificationSystem: 'GS1',
+                classificationId: '10000001'
+            }]);
+        });
+
+        it('should send nothing when a created trade item is saved again unchanged', function() {
+            var selection = {
+                manufacturerId: this.boc.id
+            };
+
+            this.save(this.plainOrderable, selection);
+            this.save(this.plainOrderable, selection);
+
+            expect(this.updateSpy.callCount).toBe(1);
         });
 
         it('should create a new trade item when identifiers.tradeItem finds none', function() {
