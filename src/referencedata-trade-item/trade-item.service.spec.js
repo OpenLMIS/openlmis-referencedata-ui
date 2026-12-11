@@ -122,4 +122,62 @@ describe('tradeItemService', function() {
         expect(rejected).toBe(true);
     });
 
+    describe('getById', function() {
+
+        it('should query the endpoint with the id filter', function() {
+            this.querySpy.andReturn(this.$q.resolve({
+                content: [this.tradeItem]
+            }));
+
+            this.service.getById('trade-item-id');
+            this.$rootScope.$apply();
+
+            expect(this.querySpy).toHaveBeenCalledWith({
+                id: 'trade-item-id'
+            });
+        });
+
+        it('should resolve with the trade item', function() {
+            var result;
+
+            this.querySpy.andReturn(this.$q.resolve({
+                content: [this.tradeItem]
+            }));
+
+            this.service.getById('trade-item-id').then(function(tradeItem) {
+                result = tradeItem;
+            });
+            this.$rootScope.$apply();
+
+            expect(result).toBe(this.tradeItem);
+        });
+
+        it('should resolve with undefined when no trade item has the id', function() {
+            var result = 'untouched';
+
+            this.querySpy.andReturn(this.$q.resolve({
+                content: []
+            }));
+
+            this.service.getById('trade-item-id').then(function(tradeItem) {
+                result = tradeItem;
+            });
+            this.$rootScope.$apply();
+
+            expect(result).toBeUndefined();
+        });
+
+        it('should reject without querying when no id was given', function() {
+            var rejected = false;
+
+            this.service.getById(undefined).catch(function() {
+                rejected = true;
+            });
+            this.$rootScope.$apply();
+
+            expect(rejected).toBe(true);
+            expect(this.querySpy).not.toHaveBeenCalled();
+        });
+    });
+
 });
