@@ -39,7 +39,8 @@
                         canEditTradeItem, otherProducts, orderableTradeItemService) {
 
         var vm = this,
-            isNew;
+            isNew,
+            tradeItemContext;
 
         vm.$onInit = onInit;
         vm.goToOrderableList  = goToOrderableList;
@@ -63,6 +64,11 @@
 
             vm.orderable = orderable;
             isNew = !orderable.id;
+            tradeItemContext = {
+                tradeItem: tradeItem,
+                commodityTypes: commodityTypes,
+                canEdit: canEditTradeItem
+            };
 
             vm.isGenericProduct = orderableTradeItemService.isGenericProduct(orderable);
             vm.canEditTradeItem = canEditTradeItem;
@@ -105,11 +111,7 @@
                 .saveTradeItem(vm.orderable, {
                     manufacturerId: vm.manufacturerId,
                     commodityTypeId: vm.commodityTypeId
-                }, {
-                    tradeItem: tradeItem,
-                    commodityTypes: commodityTypes,
-                    canEdit: canEditTradeItem
-                })
+                }, tradeItemContext)
                 .then(function() {
                     return new OrderableResource().update(vm.orderable);
                 })

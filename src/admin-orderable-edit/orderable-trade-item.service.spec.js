@@ -380,17 +380,52 @@ describe('orderableTradeItemService', function() {
                     id: tradeItem.id || 'created-id'
                 }));
             });
-            var selection = {
-                manufacturerId: this.boc.id
-            };
 
-            this.save(this.plainOrderable, selection);
-            this.save(this.plainOrderable, selection);
+            this.save(this.plainOrderable, {
+                manufacturerId: this.boc.id
+            });
+            this.save(this.plainOrderable, {
+                manufacturerId: this.acme.id
+            });
 
             expect(this.getByIdSpy).toHaveBeenCalledWith('created-id');
             expect(this.updateSpy.callCount).toBe(2);
             expect(this.updateSpy.calls[0].args[0].id).toBeUndefined();
             expect(this.updateSpy.calls[1].args[0].id).toEqual('created-id');
+        });
+
+        it('should send nothing on a second save of what the first one saved', function() {
+            var selection = {
+                manufacturerId: this.boc.id,
+                commodityTypeId: this.bcg.id
+            };
+
+            this.save(this.orderable, selection);
+            this.save(this.orderable, selection);
+
+            expect(this.updateSpy.callCount).toBe(1);
+        });
+
+        it('should compare the next save with the trade item the previous one saved', function() {
+            this.save(this.orderable, {
+                manufacturerId: this.boc.id,
+                commodityTypeId: this.bcg.id
+            });
+            this.tradeItem.manufacturer = {
+                id: this.boc.id,
+                code: this.boc.code,
+                name: this.boc.name
+            };
+
+            this.save(this.orderable, {
+                manufacturerId: this.acme.id,
+                commodityTypeId: this.bcg.id
+            });
+
+            expect(this.updateSpy.callCount).toBe(2);
+            expect(this.updateSpy.calls[1].args[0].manufacturer).toEqual({
+                id: this.acme.id
+            });
         });
 
         it('should create a new trade item when identifiers.tradeItem finds none', function() {

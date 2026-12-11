@@ -226,6 +226,25 @@ describe('OrderableAddEditGeneralController', function() {
             expect(this.$state.go).not.toHaveBeenCalled();
         });
 
+        it('should compare each save with the trade item the previous one saved', function() {
+            var test = this,
+                saved = new this.TradeItemDataBuilder().build(),
+                baselines = [];
+            this.orderableTradeItemService.saveTradeItem.andCallFake(function(orderable, selection, context) {
+                baselines.push(context.tradeItem);
+                context.tradeItem = saved;
+                return test.$q.resolve(orderable);
+            });
+            this.OrderableResource.prototype.update.andReturn(this.$q.reject());
+
+            this.vm.saveOrderable();
+            this.$rootScope.$apply();
+            this.vm.saveOrderable();
+            this.$rootScope.$apply();
+
+            expect(baselines).toEqual([this.tradeItem, saved]);
+        });
+
         it('should keep the created trade item id for a second save', function() {
             var test = this;
             this.tradeItem = undefined;

@@ -183,7 +183,8 @@
          * @param  {Object}  orderable the product; identifiers.tradeItem is set on it when a trade item
          *                             is created
          * @param  {Object}  selection the selected manufacturerId and commodityTypeId, either undefined
-         * @param  {Object}  context   tradeItem (as the form loaded it), commodityTypes and canEdit
+         * @param  {Object}  context   tradeItem (as the form loaded it), commodityTypes and canEdit; after a
+         *                             save, tradeItem is the saved one, so the next save compares with it
          * @return {Promise}           the product; rejects if the trade item cannot be saved
          */
         function saveTradeItem(orderable, selection, context) {
@@ -203,21 +204,22 @@
                     var loaded = context.tradeItem && context.tradeItem.id === tradeItem.id
                         ? context.tradeItem
                         : undefined;
-                    return save(apply(tradeItem, selection, context.commodityTypes, loaded), orderable);
+                    return save(apply(tradeItem, selection, context.commodityTypes, loaded), orderable, context);
                 }
                 if (selection.manufacturerId || selection.commodityTypeId) {
                     return save(apply({
                         classifications: []
-                    }, selection, context.commodityTypes), orderable);
+                    }, selection, context.commodityTypes), orderable, context);
                 }
                 return orderable;
             });
         }
 
-        function save(tradeItem, orderable) {
+        function save(tradeItem, orderable, context) {
             return new TradeItemResource()
                 .update(tradeItem)
                 .then(function(saved) {
+                    context.tradeItem = saved;
                     orderable.identifiers = angular.extend({}, orderable.identifiers, {
                         tradeItem: saved.id
                     });
