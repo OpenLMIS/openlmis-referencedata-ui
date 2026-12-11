@@ -144,15 +144,27 @@
                     tradeItemId: tradeItemId
                 })
                 .then(function(page) {
-                    // The search matches every version that ever held the trade item.
-                    var others = _.uniq(page.content.filter(function(product) {
-                        return product.id !== orderable.id;
-                    }), false, function(product) {
-                        return product.id;
+                    // The search matches every version that ever held the trade item, so the latest
+                    // versions are read to keep only the products that still hold it.
+                    var ids = _.uniq(_.pluck(page.content, 'id')).filter(function(id) {
+                        return id !== orderable.id;
                     });
-                    return _.sortBy(others, function(product) {
-                        return (product.fullProductName || '').toLowerCase();
-                    });
+                    if (!ids.length) {
+                        return [];
+                    }
+
+                    return new OrderableResource()
+                        .query({
+                            id: ids
+                        })
+                        .then(function(latest) {
+                            var holders = latest.content.filter(function(product) {
+                                return getTradeItemId(product) === tradeItemId;
+                            });
+                            return _.sortBy(holders, function(product) {
+                                return (product.fullProductName || '').toLowerCase();
+                            });
+                        });
                 });
         }
 
