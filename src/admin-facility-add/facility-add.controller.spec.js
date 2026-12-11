@@ -123,6 +123,26 @@ describe('FacilityAddController', function() {
             expect(this.vm.facility).not.toBe(this.facility);
         });
 
+        it('should expose an empty extraData when the facility has none', function() {
+            this.facility.extraData = undefined;
+
+            this.vm.$onInit();
+
+            expect(this.vm.facility.extraData).toEqual({});
+        });
+
+        it('should keep the extraData of the given facility', function() {
+            this.facility.extraData = {
+                catchmentPopulation: 5000
+            };
+
+            this.vm.$onInit();
+
+            expect(this.vm.facility.extraData).toEqual({
+                catchmentPopulation: 5000
+            });
+        });
+
     });
 
     describe('save', function() {
@@ -184,6 +204,48 @@ describe('FacilityAddController', function() {
                     facility: this.facility
                 }
             );
+        });
+
+        it('should not send a blank catchment population', function() {
+            this.vm.facility.extraData.catchmentPopulation = null;
+
+            this.vm.save();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.create.calls[0].args[0].extraData).toEqual({});
+        });
+
+        it('should not send a catchment population left as an empty string', function() {
+            this.vm.facility.extraData.catchmentPopulation = '';
+
+            this.vm.save();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.create.calls[0].args[0].extraData).toEqual({});
+        });
+
+        it('should send a catchment population of 0', function() {
+            this.vm.facility.extraData.catchmentPopulation = 0;
+
+            this.vm.save();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.create.calls[0].args[0].extraData.catchmentPopulation).toBe(0);
+        });
+
+        it('should send the catchment population with the other extraData keys', function() {
+            this.vm.facility.extraData = {
+                other: 'x',
+                catchmentPopulation: 12000
+            };
+
+            this.vm.save();
+            this.$rootScope.$apply();
+
+            expect(this.FacilityRepository.prototype.create.calls[0].args[0].extraData).toEqual({
+                other: 'x',
+                catchmentPopulation: 12000
+            });
         });
 
     });

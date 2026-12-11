@@ -163,6 +163,7 @@
          * Saves facility details and redirects to facility list screen.
          */
         function saveFacilityDetails() {
+            removeBlankCatchmentPopulation(vm.facility);
             doSave(vm.facility,
                 'adminFacilityView.saveFacility.success',
                 'adminFacilityView.saveFacility.fail');
@@ -221,6 +222,17 @@
                     loadingModalService.close();
                     return $q.reject();
                 });
+        }
+
+        // The backend stores extraData as sent, so an emptied field would be saved as null.
+        function removeBlankCatchmentPopulation(facility) {
+            if (!facility.extraData) {
+                return;
+            }
+            var value = facility.extraData.catchmentPopulation;
+            if (value === null || value === undefined || value === '') {
+                delete facility.extraData.catchmentPopulation;
+            }
         }
     }
 })();
