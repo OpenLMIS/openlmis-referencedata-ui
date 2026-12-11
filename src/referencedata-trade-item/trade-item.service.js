@@ -35,6 +35,7 @@
         var tradeItemResource = new TradeItemResource();
 
         this.getByGtin = getByGtin;
+        this.getById = getById;
 
         /**
          * @ngdoc method
@@ -58,6 +59,30 @@
             return tradeItemResource
                 .query({
                     gtin: gtin
+                })
+                .then(firstOf);
+        }
+
+        /**
+         * @ngdoc method
+         * @methodOf referencedata-trade-item.tradeItemService
+         * @name getById
+         *
+         * @description
+         * Retrieves the trade item with the given id. The API has no single trade item endpoint, so this
+         * filters the list by id.
+         *
+         * @param  {String}  id the id of the trade item
+         * @return {Promise}    the trade item, or undefined if none has the id; rejects if no id was given
+         */
+        function getById(id) {
+            if (!id) {
+                return $q.reject(new Error('id must be given'));
+            }
+
+            return tradeItemResource
+                .query({
+                    id: id
                 })
                 .then(firstOf);
         }
