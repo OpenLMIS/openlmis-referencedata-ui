@@ -175,16 +175,18 @@
          *
          * @description
          * Saves the selected manufacturer and generic product on the product's trade item, before the
-         * product itself is saved. The server replaces the whole trade item, so it is loaded again and
-         * sent back with only these two changed. A product without a trade item gets a new one when
-         * anything is selected, and its id is put on the product. Nothing is sent for a generic product,
-         * without the right to edit, or when the selection is what the form loaded.
+         * product itself is saved. The server replaces the whole trade item, so it is loaded again, and
+         * only the select the user changed is written over it; the other keeps its reloaded value. A
+         * product without a trade item gets a new one when anything is selected, and its id is put on the
+         * product. Nothing is sent for a generic product, without the right to edit, or when neither
+         * select changed since the form loaded or since the last trade item save.
          *
          * @param  {Object}  orderable the product; identifiers.tradeItem is set on it when a trade item
          *                             is created
          * @param  {Object}  selection the selected manufacturerId and commodityTypeId, either undefined
-         * @param  {Object}  context   tradeItem (as the form loaded it), commodityTypes and canEdit; after a
-         *                             save, tradeItem is the saved one, so the next save compares with it
+         * @param  {Object}  context   tradeItem (as the form loaded it), commodityTypes and canEdit; pass
+         *                             the same object to every save of the form, which keeps on it what
+         *                             the last save sent
          * @return {Promise}           the product; rejects if the trade item cannot be saved
          */
         function saveTradeItem(orderable, selection, context) {
@@ -192,34 +194,39 @@
                 return $q.resolve(orderable);
             }
 
-            var tradeItemId = getTradeItemId(orderable);
-            if (tradeItemId && context.tradeItem && context.tradeItem.id === tradeItemId
-                && isUnchanged(context.tradeItem, selection, context.commodityTypes)) {
+            var tradeItemId = getTradeItemId(orderable),
+                baseline = getBaseline(context);
+            if (tradeItemId && baseline && baseline.id === tradeItemId && isUnchanged(baseline, selection)) {
                 return $q.resolve(orderable);
             }
 
             var loading = tradeItemId ? tradeItemService.getById(tradeItemId) : $q.resolve(undefined);
             return loading.then(function(tradeItem) {
                 if (tradeItem) {
-                    var loaded = context.tradeItem && context.tradeItem.id === tradeItem.id
-                        ? context.tradeItem
-                        : undefined;
-                    return save(apply(tradeItem, selection, context.commodityTypes, loaded), orderable, context);
+                    var loaded = baseline && baseline.id === tradeItem.id ? baseline : undefined;
+                    return save(apply(tradeItem, selection, context.commodityTypes, loaded), orderable, selection,
+                        context);
                 }
                 if (selection.manufacturerId || selection.commodityTypeId) {
                     return save(apply({
                         classifications: []
-                    }, selection, context.commodityTypes), orderable, context);
+                    }, selection, context.commodityTypes), orderable, selection, context);
                 }
                 return orderable;
             });
         }
 
-        function save(tradeItem, orderable, context) {
+        // The baseline is the selection, not the trade item: a select the user left alone still shows what
+        // the form loaded even when the save kept a different value from the reload.
+        function save(tradeItem, orderable, selection, context) {
             return new TradeItemResource()
                 .update(tradeItem)
                 .then(function(saved) {
-                    context.tradeItem = saved;
+                    context.baseline = {
+                        id: saved.id,
+                        manufacturerId: selection.manufacturerId || undefined,
+                        commodityTypeId: selection.commodityTypeId || undefined
+                    };
                     orderable.identifiers = angular.extend({}, orderable.identifiers, {
                         tradeItem: saved.id
                     });
@@ -227,18 +234,18 @@
                 });
         }
 
-        // Only what the user changed since the form loaded is written over the reloaded trade item, so
-        // a change made meanwhile through another product sharing it is kept.
+        // Only a select changed against the baseline is written over the reloaded trade item, so a change
+        // made meanwhile through another product sharing it is kept.
         function apply(tradeItem, selection, commodityTypes, loaded) {
             var result = angular.copy(tradeItem);
 
-            if (loaded && (selection.manufacturerId || undefined) === getManufacturerId(loaded)) {
+            if (loaded && (selection.manufacturerId || undefined) === loaded.manufacturerId) {
                 result.manufacturer = toManufacturerReference(getManufacturerId(tradeItem));
             } else {
                 result.manufacturer = toManufacturerReference(selection.manufacturerId);
             }
 
-            if (!loaded || (selection.commodityTypeId || undefined) !== getCommodityTypeId(loaded, commodityTypes)) {
+            if (!loaded || (selection.commodityTypeId || undefined) !== loaded.commodityTypeId) {
                 result.classifications = applyCommodityType(tradeItem, selection.commodityTypeId, commodityTypes);
             }
             return result;
@@ -279,9 +286,20 @@
             return classifications;
         }
 
-        function isUnchanged(tradeItem, selection, commodityTypes) {
-            return (selection.manufacturerId || undefined) === getManufacturerId(tradeItem)
-                && (selection.commodityTypeId || undefined) === getCommodityTypeId(tradeItem, commodityTypes);
+        function getBaseline(context) {
+            if (!context.baseline && context.tradeItem) {
+                context.baseline = {
+                    id: context.tradeItem.id,
+                    manufacturerId: getManufacturerId(context.tradeItem),
+                    commodityTypeId: getCommodityTypeId(context.tradeItem, context.commodityTypes)
+                };
+            }
+            return context.baseline;
+        }
+
+        function isUnchanged(baseline, selection) {
+            return (selection.manufacturerId || undefined) === baseline.manufacturerId
+                && (selection.commodityTypeId || undefined) === baseline.commodityTypeId;
         }
 
         function getManufacturerId(tradeItem) {

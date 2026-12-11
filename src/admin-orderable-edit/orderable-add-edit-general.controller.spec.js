@@ -226,15 +226,7 @@ describe('OrderableAddEditGeneralController', function() {
             expect(this.$state.go).not.toHaveBeenCalled();
         });
 
-        it('should compare each save with the trade item the previous one saved', function() {
-            var test = this,
-                saved = new this.TradeItemDataBuilder().build(),
-                baselines = [];
-            this.orderableTradeItemService.saveTradeItem.andCallFake(function(orderable, selection, context) {
-                baselines.push(context.tradeItem);
-                context.tradeItem = saved;
-                return test.$q.resolve(orderable);
-            });
+        it('should pass the same trade item context to every save', function() {
             this.OrderableResource.prototype.update.andReturn(this.$q.reject());
 
             this.vm.saveOrderable();
@@ -242,7 +234,8 @@ describe('OrderableAddEditGeneralController', function() {
             this.vm.saveOrderable();
             this.$rootScope.$apply();
 
-            expect(baselines).toEqual([this.tradeItem, saved]);
+            expect(this.orderableTradeItemService.saveTradeItem.calls[1].args[2])
+                .toBe(this.orderableTradeItemService.saveTradeItem.calls[0].args[2]);
         });
 
         it('should keep the created trade item id for a second save', function() {
