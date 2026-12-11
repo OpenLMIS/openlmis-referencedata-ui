@@ -406,7 +406,7 @@ describe('orderableTradeItemService', function() {
             expect(this.updateSpy.callCount).toBe(1);
         });
 
-        it('should compare the next save with what the previous one saved', function() {
+        it('should compare the next save with the selection the previous one saved', function() {
             this.save(this.orderable, {
                 manufacturerId: this.boc.id,
                 commodityTypeId: this.bcg.id
@@ -497,6 +497,7 @@ describe('orderableTradeItemService', function() {
             var selection = {
                 manufacturerId: this.boc.id
             };
+            this.context.tradeItem = undefined;
 
             this.save(this.plainOrderable, selection);
             this.save(this.plainOrderable, selection);
@@ -539,6 +540,19 @@ describe('orderableTradeItemService', function() {
             this.$rootScope.$apply();
 
             expect(rejected).toBe(true);
+        });
+
+        it('should send the same selection again when the trade item PUT failed', function() {
+            var selection = {
+                manufacturerId: this.boc.id,
+                commodityTypeId: this.bcg.id
+            };
+            this.updateSpy.andReturn(this.$q.reject());
+
+            this.save(this.orderable, selection);
+            this.save(this.orderable, selection);
+
+            expect(this.updateSpy.callCount).toBe(2);
         });
     });
 

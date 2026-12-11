@@ -176,17 +176,17 @@
          * @description
          * Saves the selected manufacturer and generic product on the product's trade item, before the
          * product itself is saved. The server replaces the whole trade item, so it is loaded again, and
-         * only the select the user changed is written over it; the other keeps its reloaded value. A
-         * product without a trade item gets a new one when anything is selected, and its id is put on the
-         * product. Nothing is sent for a generic product, without the right to edit, or when neither
-         * select changed since the form loaded or since the last trade item save.
+         * only a select the user changed is written over it; the other keeps its reloaded value. Both are
+         * written to a new trade item: a product without one gets it when anything is selected, and its id
+         * is put on the product. Nothing is sent for a generic product, without the right to edit, or when
+         * neither select changed since the form loaded or since the last trade item save.
          *
          * @param  {Object}  orderable the product; identifiers.tradeItem is set on it when a trade item
          *                             is created
          * @param  {Object}  selection the selected manufacturerId and commodityTypeId, either undefined
          * @param  {Object}  context   tradeItem (as the form loaded it), commodityTypes and canEdit; pass
          *                             the same object to every save of the form, which keeps on it what
-         *                             the last save sent
+         *                             the selects held at the last trade item save
          * @return {Promise}           the product; rejects if the trade item cannot be saved
          */
         function saveTradeItem(orderable, selection, context) {
@@ -203,8 +203,8 @@
             var loading = tradeItemId ? tradeItemService.getById(tradeItemId) : $q.resolve(undefined);
             return loading.then(function(tradeItem) {
                 if (tradeItem) {
-                    var loaded = baseline && baseline.id === tradeItem.id ? baseline : undefined;
-                    return save(apply(tradeItem, selection, context.commodityTypes, loaded), orderable, selection,
+                    var matching = baseline && baseline.id === tradeItem.id ? baseline : undefined;
+                    return save(apply(tradeItem, selection, context.commodityTypes, matching), orderable, selection,
                         context);
                 }
                 if (selection.manufacturerId || selection.commodityTypeId) {
@@ -236,16 +236,16 @@
 
         // Only a select changed against the baseline is written over the reloaded trade item, so a change
         // made meanwhile through another product sharing it is kept.
-        function apply(tradeItem, selection, commodityTypes, loaded) {
+        function apply(tradeItem, selection, commodityTypes, baseline) {
             var result = angular.copy(tradeItem);
 
-            if (loaded && (selection.manufacturerId || undefined) === loaded.manufacturerId) {
+            if (baseline && (selection.manufacturerId || undefined) === baseline.manufacturerId) {
                 result.manufacturer = toManufacturerReference(getManufacturerId(tradeItem));
             } else {
                 result.manufacturer = toManufacturerReference(selection.manufacturerId);
             }
 
-            if (!loaded || (selection.commodityTypeId || undefined) !== loaded.commodityTypeId) {
+            if (!baseline || (selection.commodityTypeId || undefined) !== baseline.commodityTypeId) {
                 result.classifications = applyCommodityType(tradeItem, selection.commodityTypeId, commodityTypes);
             }
             return result;
