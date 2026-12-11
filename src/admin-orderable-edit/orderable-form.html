@@ -5,11 +5,11 @@
     <input id="fullProductName" type="text" ng-model="vm.orderable.fullProductName" />
     <label for="description">{{'adminOrderableEdit.description' | message}}</label>
     <input id="description" type="text" ng-model="vm.orderable.description" />
-    <h3>{{'adminOrderableEdit.tradeItem' | message}}</h3>
     <p class="note" ng-if="vm.isGenericProduct">
         {{'adminOrderableEdit.genericProductManufacturerNote' | message}}
     </p>
     <div ng-if="!vm.isGenericProduct">
+        <h3>{{'adminOrderableEdit.tradeItem' | message}}</h3>
         <p class="note">
             {{'adminOrderableEdit.tradeItemNote' | message}}
         </p>
