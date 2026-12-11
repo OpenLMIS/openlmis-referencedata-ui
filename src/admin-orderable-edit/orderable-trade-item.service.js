@@ -200,7 +200,10 @@
             var loading = tradeItemId ? tradeItemService.getById(tradeItemId) : $q.resolve(undefined);
             return loading.then(function(tradeItem) {
                 if (tradeItem) {
-                    return save(apply(tradeItem, selection, context.commodityTypes), orderable);
+                    var loaded = context.tradeItem && context.tradeItem.id === tradeItem.id
+                        ? context.tradeItem
+                        : undefined;
+                    return save(apply(tradeItem, selection, context.commodityTypes, loaded), orderable);
                 }
                 if (selection.manufacturerId || selection.commodityTypeId) {
                     return save(apply({
@@ -222,18 +225,36 @@
                 });
         }
 
-        function apply(tradeItem, selection, commodityTypes) {
-            var result = angular.copy(tradeItem),
-                current = getCurrentCommodityType(tradeItem, commodityTypes),
-                chosen = _.findWhere(commodityTypes, {
-                    id: selection.commodityTypeId
-                }),
-                classifications = result.classifications || [],
-                existing;
+        // Only what the user changed since the form loaded is written over the reloaded trade item, so
+        // a change made meanwhile through another product sharing it is kept.
+        function apply(tradeItem, selection, commodityTypes, loaded) {
+            var result = angular.copy(tradeItem);
 
-            result.manufacturer = selection.manufacturerId ? {
-                id: selection.manufacturerId
+            if (loaded && (selection.manufacturerId || undefined) === getManufacturerId(loaded)) {
+                result.manufacturer = toManufacturerReference(getManufacturerId(tradeItem));
+            } else {
+                result.manufacturer = toManufacturerReference(selection.manufacturerId);
+            }
+
+            if (!loaded || (selection.commodityTypeId || undefined) !== getCommodityTypeId(loaded, commodityTypes)) {
+                result.classifications = applyCommodityType(tradeItem, selection.commodityTypeId, commodityTypes);
+            }
+            return result;
+        }
+
+        function toManufacturerReference(manufacturerId) {
+            return manufacturerId ? {
+                id: manufacturerId
             } : null;
+        }
+
+        function applyCommodityType(tradeItem, commodityTypeId, commodityTypes) {
+            var current = getCurrentCommodityType(tradeItem, commodityTypes),
+                chosen = _.findWhere(commodityTypes, {
+                    id: commodityTypeId
+                }),
+                classifications = angular.copy(tradeItem.classifications) || [],
+                existing;
 
             if (current && (!chosen || chosen.classificationSystem !== current.classificationSystem)) {
                 classifications = classifications.filter(function(classification) {
@@ -253,16 +274,21 @@
                     });
                 }
             }
-            result.classifications = classifications;
-            return result;
+            return classifications;
         }
 
         function isUnchanged(tradeItem, selection, commodityTypes) {
-            var manufacturerId = tradeItem.manufacturer ? tradeItem.manufacturer.id : undefined,
-                current = getCurrentCommodityType(tradeItem, commodityTypes);
+            return (selection.manufacturerId || undefined) === getManufacturerId(tradeItem)
+                && (selection.commodityTypeId || undefined) === getCommodityTypeId(tradeItem, commodityTypes);
+        }
 
-            return (selection.manufacturerId || undefined) === manufacturerId
-                && (selection.commodityTypeId || undefined) === (current ? current.id : undefined);
+        function getManufacturerId(tradeItem) {
+            return tradeItem.manufacturer ? tradeItem.manufacturer.id : undefined;
+        }
+
+        function getCommodityTypeId(tradeItem, commodityTypes) {
+            var current = getCurrentCommodityType(tradeItem, commodityTypes);
+            return current ? current.id : undefined;
         }
 
         function getTradeItemId(orderable) {

@@ -252,6 +252,68 @@ describe('orderableTradeItemService', function() {
                 }]);
             });
 
+        it('should keep a manufacturer changed since the form loaded when only the generic product changes',
+            function() {
+                this.tradeItem.manufacturer = {
+                    id: this.boc.id,
+                    code: this.boc.code,
+                    name: this.boc.name
+                };
+
+                this.save(this.orderable, {
+                    manufacturerId: this.acme.id,
+                    commodityTypeId: this.polio.id
+                });
+
+                expect(this.sentBody().manufacturer).toEqual({
+                    id: this.boc.id
+                });
+
+                expect(this.sentBody().classifications).toEqual([{
+                    classificationSystem: 'UNSPSC',
+                    classificationId: '51201616'
+                }, {
+                    classificationSystem: 'OTHER',
+                    classificationId: 'X1'
+                }]);
+            });
+
+        it('should keep a generic product changed since the form loaded when only the manufacturer changes',
+            function() {
+                this.tradeItem.classifications[0].classificationId = '51201616';
+
+                this.save(this.orderable, {
+                    manufacturerId: this.boc.id,
+                    commodityTypeId: this.bcg.id
+                });
+
+                expect(this.sentBody().manufacturer).toEqual({
+                    id: this.boc.id
+                });
+
+                expect(this.sentBody().classifications).toEqual([{
+                    classificationSystem: 'UNSPSC',
+                    classificationId: '51201616'
+                }, {
+                    classificationSystem: 'OTHER',
+                    classificationId: 'X1'
+                }]);
+            });
+
+        it('should send manufacturer null when it was removed since the form loaded and is left as loaded',
+            function() {
+                delete this.tradeItem.manufacturer;
+                delete this.tradeItem.manufacturerOfTradeItem;
+
+                this.save(this.orderable, {
+                    manufacturerId: this.acme.id,
+                    commodityTypeId: this.polio.id
+                });
+
+                expect(this.sentBody().hasOwnProperty('manufacturer')).toBe(true);
+                expect(this.sentBody().manufacturer).toBeNull();
+            });
+
         it('should send manufacturer null when the manufacturer is cleared', function() {
             this.save(this.orderable, {
                 commodityTypeId: this.bcg.id
