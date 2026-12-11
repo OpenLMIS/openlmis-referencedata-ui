@@ -1,0 +1,20 @@
+{
+    "adminManufacturerEdit.addManufacturer.title": "Add Manufacturer",
+    "adminManufacturerEdit.editManufacturer.title": "Edit Manufacturer: \"${manufacturer}\"",
+    "adminManufacturerEdit.code": "Code",
+    "adminManufacturerEdit.name": "Name",
+    "adminManufacturerEdit.country": "Country",
+    "adminManufacturerEdit.active": "Active",
+    "adminManufacturerEdit.address": "Address",
+    "adminManufacturerEdit.email": "E-mail",
+    "adminManufacturerEdit.cancel": "Cancel",
+    "adminManufacturerEdit.save": "Save",
+    "adminManufacturerEdit.create": "Create",
+    "adminManufacturerEdit.save.question": "Do you want to save this manufacturer?",
+    "adminManufacturerEdit.create.question": "Do you want to create this manufacturer?",
+    "adminManufacturerEdit.save.success": "Manufacturer saved successfully",
+    "adminManufacturerEdit.create.success": "Manufacturer created successfully",
+    "adminManufacturerEdit.save.failure": "Failed to save the manufacturer",
+    "adminManufacturerEdit.create.failure": "Failed to create the manufacturer",
+    "adminManufacturerEdit.notFound": "Manufacturer not found"
+}

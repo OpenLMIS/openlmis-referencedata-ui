@@ -2,6 +2,7 @@
 ==================
 
 New functionality:
+* [OLMIS-8430](https://openlmis.atlassian.net/browse/OLMIS-8430): Added Administration > Manufacturers: a list with name, country and active filters, which works offline from the last list loaded online, and a modal to add and edit a manufacturer. Added manufacturer.csv to Data Import and Data Export, and the MANUFACTURERS_MANAGE right as `ADMINISTRATION_RIGHTS.MANUFACTURERS_MANAGE`. The Administration menu now opens offline for screens that support it.
 * [OLMIS-8478](https://openlmis.atlassian.net/browse/OLMIS-8478): Added the vaccine forecasting rights as the `VACCINE_FORECAST_RIGHTS` constant, and their names on the role screens: Prepare, Submit, Authorize and Approve Vaccine Forecast, and Manage Vaccine Forecasting.
 * [OLMIS-8481](https://openlmis.atlassian.net/browse/OLMIS-8481): Administration > Facilities: Add and Edit have an optional Catchment Population field, a whole number saved in the facility's extra data as catchmentPopulation, which vaccine forecasting uses when a forecast is prepared without a population. Disabled for facilities managed externally.
 

@@ -1,0 +1,14 @@
+{
+    "adminManufacturerList.manufacturers": "Manufacturers",
+    "adminManufacturerList.add": "Add Manufacturer",
+    "adminManufacturerList.name": "Name",
+    "adminManufacturerList.code": "Code",
+    "adminManufacturerList.country": "Country",
+    "adminManufacturerList.active": "Active",
+    "adminManufacturerList.activeOnly": "Active",
+    "adminManufacturerList.inactiveOnly": "Inactive",
+    "adminManufacturerList.search": "Search",
+    "adminManufacturerList.noManufacturers": "No manufacturers found.",
+    "adminManufacturerList.actions": "Actions",
+    "adminManufacturerList.edit": "Edit"
+}
