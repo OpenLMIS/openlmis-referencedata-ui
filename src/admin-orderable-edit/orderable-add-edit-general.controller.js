@@ -31,12 +31,12 @@
     controller.$inject = [
         'orderable', '$state', 'OrderableResource', 'FunctionDecorator', 'successNotificationKey',
         'errorNotificationKey', 'orderableListRelativePath', 'tradeItem', 'manufacturers', 'commodityTypes',
-        'canEditTradeItem', 'otherProducts', 'orderableTradeItemService'
+        'canEditTradeItem', 'orderableTradeItemService'
     ];
 
     function controller(orderable, $state, OrderableResource, FunctionDecorator, successNotificationKey,
                         errorNotificationKey, orderableListRelativePath, tradeItem, manufacturers, commodityTypes,
-                        canEditTradeItem, otherProducts, orderableTradeItemService) {
+                        canEditTradeItem, orderableTradeItemService) {
 
         var vm = this,
             isNew,
@@ -78,9 +78,6 @@
             vm.commodityTypes = _.sortBy(commodityTypes, function(commodityType) {
                 return commodityType.name.toLowerCase();
             });
-            vm.otherProductNames = otherProducts.map(function(product) {
-                return product.fullProductName + ' (' + product.productCode + ')';
-            }).join(', ');
         }
 
         /**

@@ -29,15 +29,14 @@
         .module('admin-orderable-edit')
         .service('orderableTradeItemService', service);
 
-    service.$inject = ['$q', 'tradeItemService', 'TradeItemResource', 'OrderableResource'];
+    service.$inject = ['$q', 'tradeItemService', 'TradeItemResource'];
 
-    function service($q, tradeItemService, TradeItemResource, OrderableResource) {
+    function service($q, tradeItemService, TradeItemResource) {
 
         this.isGenericProduct = isGenericProduct;
         this.getTradeItem = getTradeItem;
         this.getManufacturerOptions = getManufacturerOptions;
         this.getCurrentCommodityType = getCurrentCommodityType;
-        this.getOtherProducts = getOtherProducts;
         this.saveTradeItem = saveTradeItem;
 
         /**
@@ -118,54 +117,6 @@
                         && classification.classificationId === commodityType.classificationId;
                 });
             });
-        }
-
-        /**
-         * @ngdoc method
-         * @methodOf admin-orderable-edit.orderableTradeItemService
-         * @name getOtherProducts
-         *
-         * @description
-         * The other products that use the same trade item, so the form can say that a change applies to
-         * them too.
-         *
-         * @param  {Object}  orderable the product
-         * @return {Promise}           the other products, each once, sorted by name; empty without a trade
-         *                             item
-         */
-        function getOtherProducts(orderable) {
-            var tradeItemId = getTradeItemId(orderable);
-            if (!tradeItemId) {
-                return $q.resolve([]);
-            }
-
-            return new OrderableResource()
-                .query({
-                    tradeItemId: tradeItemId
-                })
-                .then(function(page) {
-                    // The search matches every version that ever held the trade item, so the latest
-                    // versions are read to keep only the products that still hold it.
-                    var ids = _.uniq(_.pluck(page.content, 'id')).filter(function(id) {
-                        return id !== orderable.id;
-                    });
-                    if (!ids.length) {
-                        return [];
-                    }
-
-                    return new OrderableResource()
-                        .query({
-                            id: ids
-                        })
-                        .then(function(latest) {
-                            var holders = latest.content.filter(function(product) {
-                                return getTradeItemId(product) === tradeItemId;
-                            });
-                            return _.sortBy(holders, function(product) {
-                                return (product.fullProductName || '').toLowerCase();
-                            });
-                        });
-                });
         }
 
         /**

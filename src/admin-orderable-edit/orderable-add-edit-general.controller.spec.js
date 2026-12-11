@@ -70,7 +70,6 @@ describe('OrderableAddEditGeneralController', function() {
         };
         this.manufacturers = [this.inactive, this.acme];
         this.commodityTypes = [this.polio, this.bcg];
-        this.otherProducts = [];
         this.canEditTradeItem = true;
 
         var test = this;
@@ -87,8 +86,7 @@ describe('OrderableAddEditGeneralController', function() {
                 tradeItem: this.tradeItem,
                 manufacturers: this.manufacturers,
                 commodityTypes: this.commodityTypes,
-                canEditTradeItem: this.canEditTradeItem,
-                otherProducts: this.otherProducts
+                canEditTradeItem: this.canEditTradeItem
             });
             this.vm.$onInit();
         };
@@ -147,25 +145,6 @@ describe('OrderableAddEditGeneralController', function() {
             this.initController();
 
             expect(this.vm.canEditTradeItem).toBe(false);
-        });
-
-        it('should expose the other products\' names', function() {
-            this.otherProducts = [
-                new this.OrderableDataBuilder().withFullProductName('Alpha')
-                    .withProductCode('A1')
-                    .buildJson(),
-                new this.OrderableDataBuilder().withFullProductName('Zeta')
-                    .withProductCode('Z1')
-                    .buildJson()
-            ];
-
-            this.initController();
-
-            expect(this.vm.otherProductNames).toEqual('Alpha (A1), Zeta (Z1)');
-        });
-
-        it('should expose no names when no other product shares the trade item', function() {
-            expect(this.vm.otherProductNames).toEqual('');
         });
 
     });

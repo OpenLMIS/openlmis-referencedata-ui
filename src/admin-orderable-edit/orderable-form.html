@@ -13,9 +13,6 @@
         <p class="note">
             {{'adminOrderableEdit.tradeItemNote' | message}}
         </p>
-        <p class="note" ng-if="vm.otherProductNames">
-            {{'adminOrderableEdit.tradeItemSharedNote' | message: {products: vm.otherProductNames} }}
-        </p>
         <label for="manufacturer">{{'adminOrderableEdit.manufacturer' | message}}</label>
         <select id="manufacturer" ng-model="vm.manufacturerId"
                 ng-options="manufacturer.id as manufacturer.name for manufacturer in vm.manufacturerOptions"

@@ -70,11 +70,11 @@ describe('openlmis.administration.orderables.add state', function() {
         expect(this.$state.current.name).toEqual('openlmis.administration.orderables.add');
     });
 
-    it('should resolve no trade item, no other products and the select options', function() {
+    it('should resolve no trade item and the select options', function() {
         this.goToAdd();
 
         expect(this.getResolvedValue('tradeItem')).toBeUndefined();
-        expect(this.getResolvedValue('otherProducts')).toEqual([]);
+        expect(this.getResolvedValue('otherProducts')).toBeUndefined();
         expect(this.getResolvedValue('manufacturers')).toEqual(this.manufacturers);
         expect(this.getResolvedValue('commodityTypes')).toEqual(this.commodityTypes);
     });

@@ -24,7 +24,6 @@ describe('orderableTradeItemService', function() {
             this.orderableTradeItemService = $injector.get('orderableTradeItemService');
             this.tradeItemService = $injector.get('tradeItemService');
             this.TradeItemResource = $injector.get('TradeItemResource');
-            this.OrderableResource = $injector.get('OrderableResource');
             this.OrderableDataBuilder = $injector.get('OrderableDataBuilder');
             this.TradeItemDataBuilder = $injector.get('TradeItemDataBuilder');
             this.CommodityTypeDataBuilder = $injector.get('CommodityTypeDataBuilder');
@@ -641,107 +640,6 @@ describe('orderableTradeItemService', function() {
         it('should return undefined without a trade item', function() {
             expect(this.orderableTradeItemService.getCurrentCommodityType(undefined, this.commodityTypes))
                 .toBeUndefined();
-        });
-    });
-
-    describe('getOtherProducts', function() {
-
-        beforeEach(function() {
-            this.other = new this.OrderableDataBuilder().withFullProductName('Zeta')
-                .buildJson();
-            this.otherNewer = angular.extend({}, this.other, {
-                meta: {
-                    versionNumber: '2'
-                }
-            });
-            this.alpha = new this.OrderableDataBuilder().withFullProductName('Alpha')
-                .buildJson();
-            this.latest = [this.other, this.alpha].map(function(product) {
-                return angular.extend({}, product, {
-                    identifiers: {
-                        tradeItem: 'trade-item-id'
-                    }
-                });
-            });
-            this.byTradeItem = [this.other, this.orderable, this.otherNewer, this.alpha];
-
-            var context = this;
-            this.querySpy = spyOn(this.OrderableResource.prototype, 'query').andCallFake(function(params) {
-                return context.$q.resolve({
-                    content: params.tradeItemId ? context.byTradeItem : context.latest
-                });
-            });
-        });
-
-        it('should query orderables by trade item id', function() {
-            this.orderableTradeItemService.getOtherProducts(this.orderable);
-            this.$rootScope.$apply();
-
-            expect(this.querySpy).toHaveBeenCalledWith({
-                tradeItemId: 'trade-item-id'
-            });
-        });
-
-        it('should list each other product once, without the current one, by name', function() {
-            var result;
-
-            this.orderableTradeItemService.getOtherProducts(this.orderable)
-                .then(function(products) {
-                    result = products;
-                });
-            this.$rootScope.$apply();
-
-            expect(_.pluck(result, 'id')).toEqual([this.alpha.id, this.other.id]);
-        });
-
-        it('should read the latest version of each other product by id', function() {
-            this.orderableTradeItemService.getOtherProducts(this.orderable);
-            this.$rootScope.$apply();
-
-            expect(this.querySpy.callCount).toBe(2);
-            expect(this.querySpy.calls[1].args[0]).toEqual({
-                id: [this.other.id, this.alpha.id]
-            });
-        });
-
-        it('should leave out products whose latest version no longer holds the trade item', function() {
-            var result;
-            this.latest[1].identifiers = {};
-
-            this.orderableTradeItemService.getOtherProducts(this.orderable)
-                .then(function(products) {
-                    result = products;
-                });
-            this.$rootScope.$apply();
-
-            expect(_.pluck(result, 'id')).toEqual([this.other.id]);
-        });
-
-        it('should not read by id when no other product held the trade item', function() {
-            var result;
-            this.byTradeItem = [this.orderable];
-
-            this.orderableTradeItemService.getOtherProducts(this.orderable)
-                .then(function(products) {
-                    result = products;
-                });
-            this.$rootScope.$apply();
-
-            expect(this.querySpy.callCount).toBe(1);
-            expect(result).toEqual([]);
-        });
-
-        it('should resolve [] without a trade item and send nothing', function() {
-            var result;
-
-            this.orderableTradeItemService.getOtherProducts(this.plainOrderable)
-                .then(function(products) {
-                    result = products;
-                });
-            this.$rootScope.$apply();
-
-            expect(this.querySpy).not.toHaveBeenCalled();
-            expect(result).toEqual([]);
         });
     });
 });
