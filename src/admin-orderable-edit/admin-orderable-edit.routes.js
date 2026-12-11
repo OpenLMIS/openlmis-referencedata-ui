@@ -68,7 +68,41 @@
                     orderableListRelativePath: function() {
                         return '^.^';
                     },
-                    orderable: resolveOrderable
+                    orderable: resolveOrderable,
+                    tradeItem: function(orderable, orderableTradeItemService) {
+                        return orderableTradeItemService.getTradeItem(orderable);
+                    },
+                    otherProducts: function(orderable, orderableTradeItemService) {
+                        return orderableTradeItemService.getOtherProducts(orderable);
+                    },
+                    manufacturers: function(orderable, orderableTradeItemService, ManufacturerResource) {
+                        if (orderableTradeItemService.isGenericProduct(orderable)) {
+                            return [];
+                        }
+                        return new ManufacturerResource().getAll();
+                    },
+                    commodityTypes: function(orderable, orderableTradeItemService, CommodityTypeResource) {
+                        if (orderableTradeItemService.isGenericProduct(orderable)) {
+                            return [];
+                        }
+                        return new CommodityTypeResource().query()
+                            .then(function(page) {
+                                return page.content;
+                            });
+                    },
+                    canEditTradeItem: function(authorizationService, permissionService, ADMINISTRATION_RIGHTS) {
+                        var user = authorizationService.getUser();
+                        return permissionService
+                            .hasPermissionWithAnyProgramAndAnyFacility(user.user_id, {
+                                right: ADMINISTRATION_RIGHTS.ORDERABLES_MANAGE
+                            })
+                            .then(function() {
+                                return true;
+                            })
+                            .catch(function() {
+                                return false;
+                            });
+                    }
                 }
             });
 
