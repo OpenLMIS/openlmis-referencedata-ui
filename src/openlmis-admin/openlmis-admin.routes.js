@@ -26,6 +26,8 @@
         $stateProvider.state('openlmis.administration', {
             abstract: true,
             showInNavigation: true,
+            // Lets a child marked isOffline open offline; children without the flag stay unavailable.
+            isOffline: true,
             priority: -999,
             label: 'openlmisAdmin.administration',
             url: '/administration',

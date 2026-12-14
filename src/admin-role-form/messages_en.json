@@ -71,6 +71,7 @@
     "adminRoleForm.stockoutsReportView": "View Stockout Report",
     "adminRoleForm.systemNotificationsManage": "Manage system notifications",
     "adminRoleForm.lotsManage": "Manage lots",
+    "adminRoleForm.manufacturersManage": "Manage manufacturers",
     "adminRoleForm.orderCreate": "Create orders",
     "adminRoleForm.dataExport": "Export Data",
     "adminRoleForm.dataImport": "Import Data",
