@@ -5,6 +5,25 @@
     <input id="fullProductName" type="text" ng-model="vm.orderable.fullProductName" />
     <label for="description">{{'adminOrderableEdit.description' | message}}</label>
     <input id="description" type="text" ng-model="vm.orderable.description" />
+    <p class="note" ng-if="vm.isGenericProduct">
+        {{'adminOrderableEdit.genericProductManufacturerNote' | message}}
+    </p>
+    <div ng-if="!vm.isGenericProduct">
+        <h3>{{'adminOrderableEdit.tradeItem' | message}}</h3>
+        <p class="note">
+            {{'adminOrderableEdit.tradeItemNote' | message}}
+        </p>
+        <label for="manufacturer">{{'adminOrderableEdit.manufacturer' | message}}</label>
+        <select id="manufacturer" ng-model="vm.manufacturerId"
+                ng-options="manufacturer.id as manufacturer.name for manufacturer in vm.manufacturerOptions"
+                ng-disabled="!vm.canEditTradeItem">
+        </select>
+        <label for="genericProduct">{{'adminOrderableEdit.genericProduct' | message}}</label>
+        <select id="genericProduct" ng-model="vm.commodityTypeId"
+                ng-options="commodityType.id as commodityType.name for commodityType in vm.commodityTypes"
+                ng-disabled="!vm.canEditTradeItem">
+        </select>
+    </div>
     <h3>{{'adminOrderableEdit.packSizeInformation' | message}}</h3>
     <label for="dispensingUnit">{{'adminOrderableEdit.dispensingUnit' | message}}</label>
     <input id="dispensingUnit" type="text" ng-model="vm.orderable.dispensable.dispensingUnit" />

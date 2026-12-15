@@ -38,6 +38,12 @@ describe('openlmis.administration.orderables.edit route', function() {
             this.permissionService = $injector.get('permissionService');
             this.authorizationService = $injector.get('authorizationService');
             this.ADMINISTRATION_RIGHTS = $injector.get('ADMINISTRATION_RIGHTS');
+            this.orderableTradeItemService = $injector.get('orderableTradeItemService');
+            this.ManufacturerResource = $injector.get('ManufacturerResource');
+            this.CommodityTypeResource = $injector.get('CommodityTypeResource');
+            this.ManufacturerDataBuilder = $injector.get('ManufacturerDataBuilder');
+            this.CommodityTypeDataBuilder = $injector.get('CommodityTypeDataBuilder');
+            this.TradeItemDataBuilder = $injector.get('TradeItemDataBuilder');
         });
 
         this.programs = [
@@ -101,6 +107,18 @@ describe('openlmis.administration.orderables.edit route', function() {
 
         spyOn(this.permissionService, 'hasPermissionWithAnyProgramAndAnyFacility').andReturn(this.$q.resolve());
 
+        this.tradeItem = new this.TradeItemDataBuilder().build();
+        this.manufacturers = [new this.ManufacturerDataBuilder().build()];
+        this.commodityTypes = [new this.CommodityTypeDataBuilder().build()];
+
+        spyOn(this.orderableTradeItemService, 'getTradeItem').andReturn(this.$q.resolve(this.tradeItem));
+        spyOn(this.ManufacturerResource.prototype, 'getAll').andReturn(this.$q.resolve(this.manufacturers));
+        spyOn(this.CommodityTypeResource.prototype, 'query').andReturn(this.$q.resolve(
+            new this.PageDataBuilder()
+                .withContent(this.commodityTypes)
+                .build()
+        ));
+
         this.goToState = function(subState) {
             this.$location.url('/administration/orderables/' + this.orderable.id + subState);
             this.$rootScope.$apply();
@@ -136,6 +154,62 @@ describe('openlmis.administration.orderables.edit route', function() {
             this.goToState('/general');
 
             expect(this.$state.current.name).not.toEqual('openlmis.administration.orderables.edit.general');
+        });
+
+        it('should resolve the trade item', function() {
+            this.goToState('/general');
+
+            expect(this.getResolvedValue('tradeItem')).toEqual(this.tradeItem);
+            expect(this.orderableTradeItemService.getTradeItem).toHaveBeenCalledWith(this.orderable);
+        });
+
+        it('should not look up the other products of the trade item', function() {
+            this.goToState('/general');
+
+            expect(this.getResolvedValue('otherProducts')).toBeUndefined();
+        });
+
+        it('should resolve manufacturers and commodity types', function() {
+            this.goToState('/general');
+
+            expect(this.getResolvedValue('manufacturers')).toEqual(this.manufacturers);
+            expect(this.getResolvedValue('commodityTypes')).toEqual(this.commodityTypes);
+        });
+
+        it('should resolve empty lists for a generic product', function() {
+            this.orderable.identifiers = {
+                commodityType: this.commodityTypes[0].id
+            };
+
+            this.goToState('/general');
+
+            expect(this.getResolvedValue('manufacturers')).toEqual([]);
+            expect(this.getResolvedValue('commodityTypes')).toEqual([]);
+            expect(this.ManufacturerResource.prototype.getAll).not.toHaveBeenCalled();
+            expect(this.CommodityTypeResource.prototype.query).not.toHaveBeenCalled();
+        });
+
+        it('should resolve canEditTradeItem as true with ORDERABLES_MANAGE', function() {
+            this.goToState('/general');
+
+            expect(this.getResolvedValue('canEditTradeItem')).toBe(true);
+            expect(this.permissionService.hasPermissionWithAnyProgramAndAnyFacility).toHaveBeenCalledWith(
+                this.userId, {
+                    right: this.ADMINISTRATION_RIGHTS.ORDERABLES_MANAGE
+                }
+            );
+        });
+
+        it('should resolve canEditTradeItem as false without ORDERABLES_MANAGE', function() {
+            this.permissionService.hasPermissionWithAnyProgramAndAnyFacility.andCallFake(function(userId, params) {
+                return params.right === this.ADMINISTRATION_RIGHTS.ORDERABLES_MANAGE
+                    ? this.$q.reject()
+                    : this.$q.resolve();
+            }.bind(this));
+
+            this.goToState('/general');
+
+            expect(this.getResolvedValue('canEditTradeItem')).toBe(false);
         });
 
     });
