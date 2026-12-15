@@ -192,6 +192,48 @@ describe('useSupplyRatios', function() {
         expect(productOptions()).toEqual(['bcg20 - BCG', 'needle - Needle', 'syringe05ml - Syringe 0.5ml']);
     });
 
+    it('should keep the loading modal open until the ratios and the program products are both back', function() {
+        var ratios = $q.defer(),
+            products = $q.defer();
+        service.getSupplyRatios.andReturn(ratios.promise);
+        service.getProgramOrderables.andReturn(products.promise);
+        render(program);
+
+        products.resolve([]);
+        flush();
+
+        expect(loadingModalService.close).not.toHaveBeenCalled();
+
+        ratios.resolve(supplyRatios);
+        flush();
+
+        expect(loadingModalService.close.callCount).toBe(1);
+    });
+
+    it('should keep the loading modal open when the products of a program no longer selected come back', function() {
+        var first = $q.defer(),
+            second = $q.defer();
+        service.getProgramOrderables.andCallFake(function(code) {
+            return code === 'PRG004' ? first.promise : second.promise;
+        });
+        render(program);
+        render({
+            id: 'other-program-id',
+            code: 'PRG001'
+        });
+        loadingModalService.close.reset();
+
+        first.resolve([]);
+        flush();
+
+        expect(loadingModalService.close).not.toHaveBeenCalled();
+
+        second.resolve([]);
+        flush();
+
+        expect(loadingModalService.close.callCount).toBe(1);
+    });
+
     it('should create a ratio and reload the list', function() {
         render(program);
         run(function() {

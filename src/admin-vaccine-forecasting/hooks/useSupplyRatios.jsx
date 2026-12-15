@@ -13,7 +13,7 @@
  * http://www.gnu.org/licenses.  For additional information contact info@OpenLMIS.org. 
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useConfigurationDeletion, useConfigurationEditor } from './useConfigurationEditor';
 import {
     SUPPLY_RATIO_TYPES,
@@ -41,16 +41,26 @@ const useSupplyRatios = ({ service, loadingModalService, formatMessage, program 
     const [usedOrderables, setUsedOrderables] = useState([]);
     const [programOrderables, setProgramOrderables] = useState([]);
 
-    const load = () => {
+    // The ratios and the program products load independently and often together, so the loading
+    // modal closes only when the last of them ends.
+    const pending = useRef(0);
+    const whileLoading = (promise) => {
+        pending.current += 1;
         loadingModalService.open();
-        return service.getSupplyRatios()
-            .then((loaded) => {
-                setSupplyRatios(loaded);
-                return service.getOrderablesByIds(uniqueOrderableIds(loaded));
-            })
-            .then(setUsedOrderables)
-            .finally(() => loadingModalService.close());
+        return promise.finally(() => {
+            pending.current -= 1;
+            if (!pending.current) {
+                loadingModalService.close();
+            }
+        });
     };
+
+    const load = () => whileLoading(service.getSupplyRatios()
+        .then((loaded) => {
+            setSupplyRatios(loaded);
+            return service.getOrderablesByIds(uniqueOrderableIds(loaded));
+        })
+        .then(setUsedOrderables));
 
     useEffect(() => {
         load();
@@ -63,14 +73,12 @@ const useSupplyRatios = ({ service, loadingModalService, formatMessage, program 
         }
         // A response for a program that is no longer selected is dropped.
         let selected = true;
-        loadingModalService.open();
-        service.getProgramOrderables(program.code)
+        whileLoading(service.getProgramOrderables(program.code)
             .then((loaded) => {
                 if (selected) {
                     setProgramOrderables(loaded);
                 }
-            })
-            .finally(() => loadingModalService.close());
+            }));
         return () => {
             selected = false;
         };
