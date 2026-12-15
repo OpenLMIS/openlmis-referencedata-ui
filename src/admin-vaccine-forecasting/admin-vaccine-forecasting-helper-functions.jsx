@@ -36,7 +36,6 @@ export const API_ERROR_FIELDS = {
     'buq.error.forecastingSetting.populationSegment.notFound': 'populationSegmentId',
     'buq.error.supplyRatio.duplicated': 'supplyOrderableId',
     'buq.error.supplyRatio.sameOrderable': 'supplyOrderableId',
-    'buq.error.supplyRatio.orderable.notFound': 'supplyOrderableId',
     'buq.error.supplyRatio.commodityType.missing': 'supplyOrderableId'
 };
 

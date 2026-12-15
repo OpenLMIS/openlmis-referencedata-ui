@@ -437,6 +437,18 @@ describe('admin vaccine forecasting helpers', function() {
             }, ['vaccineOrderableId', 'supplyOrderableId']).field).toEqual('supplyOrderableId');
         });
 
+        it('should show a supply ratio product not found at the form level', function() {
+            expect(fieldErrorFromResponse({
+                data: {
+                    messageKey: 'buq.error.supplyRatio.orderable.notFound',
+                    message: 'Orderable not found for ID: vaccine-id.'
+                }
+            }, ['vaccineOrderableId', 'supplyOrderableId'])).toEqual({
+                field: null,
+                message: 'Orderable not found for ID: vaccine-id.'
+            });
+        });
+
         it('should find the field a validation error names', function() {
             expect(fieldErrorFromResponse({
                 data: {
@@ -492,8 +504,8 @@ describe('admin vaccine forecasting helpers', function() {
             });
         });
 
-        it('should map every semantic error of the configuration API', function() {
-            expect(Object.keys(API_ERROR_FIELDS).length).toBe(10);
+        it('should map every semantic error of the configuration API that names one field', function() {
+            expect(Object.keys(API_ERROR_FIELDS).length).toBe(9);
         });
     });
 
