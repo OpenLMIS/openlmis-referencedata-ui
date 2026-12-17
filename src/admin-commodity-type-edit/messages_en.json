@@ -1,0 +1,19 @@
+{
+    "adminCommodityTypeEdit.addCommodityType.title": "Add Commodity Type",
+    "adminCommodityTypeEdit.editCommodityType.title": "Edit Commodity Type: \"${commodityType}\"",
+    "adminCommodityTypeEdit.name": "Name",
+    "adminCommodityTypeEdit.classificationSystem": "Classification System",
+    "adminCommodityTypeEdit.classificationId": "Classification ID",
+    "adminCommodityTypeEdit.classificationLocked": "The classification cannot be changed because products use this commodity type.",
+    "adminCommodityTypeEdit.classificationDuplicated": "A commodity type with this classification system and ID already exists",
+    "adminCommodityTypeEdit.parent": "Parent",
+    "adminCommodityTypeEdit.cancel": "Cancel",
+    "adminCommodityTypeEdit.save": "Save",
+    "adminCommodityTypeEdit.create": "Create",
+    "adminCommodityTypeEdit.save.question": "Do you want to save this commodity type?",
+    "adminCommodityTypeEdit.create.question": "Do you want to create this commodity type?",
+    "adminCommodityTypeEdit.save.success": "Commodity type saved successfully",
+    "adminCommodityTypeEdit.create.success": "Commodity type created successfully",
+    "adminCommodityTypeEdit.save.failure": "Failed to save the commodity type",
+    "adminCommodityTypeEdit.create.failure": "Failed to create the commodity type"
+}

@@ -1,0 +1,38 @@
+<div class="modal" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 ng-if="vm.editMode">{{'adminCommodityTypeEdit.editCommodityType.title' | message:({commodityType: vm.originalName})}}</h1>
+                <h1 ng-if="!vm.editMode">{{'adminCommodityTypeEdit.addCommodityType.title' | message}}</h1>
+            </div>
+            <div class="modal-body">
+                <form id="commodity-type-edit-form" ng-submit="vm.save()">
+                    <label for="commodity-type-name">{{'adminCommodityTypeEdit.name' | message}}</label>
+                    <input type="text" id="commodity-type-name" ng-model="vm.commodityType.name" maxlength="255" required/>
+                    <p ng-if="vm.classificationLocked">{{'adminCommodityTypeEdit.classificationLocked' | message}}</p>
+                    <label for="commodity-type-classification-system">{{'adminCommodityTypeEdit.classificationSystem' | message}}</label>
+                    <input type="text" id="commodity-type-classification-system"
+                           ng-model="vm.commodityType.classificationSystem"
+                           ng-disabled="vm.classificationLocked"
+                           maxlength="255"
+                           required/>
+                    <label for="commodity-type-classification-id">{{'adminCommodityTypeEdit.classificationId' | message}}</label>
+                    <input type="text" id="commodity-type-classification-id"
+                           ng-model="vm.commodityType.classificationId"
+                           ng-disabled="vm.classificationLocked"
+                           maxlength="255"
+                           required/>
+                    <label for="commodity-type-parent">{{'adminCommodityTypeEdit.parent' | message}}</label>
+                    <select id="commodity-type-parent"
+                            ng-model="vm.parentId"
+                            ng-options="parent.id as parent.name for parent in vm.parents">
+                    </select>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel" ng-click="vm.goToPreviousState()">{{'adminCommodityTypeEdit.cancel' | message}}</button>
+                <button class="primary" type="submit" form="commodity-type-edit-form">{{(vm.editMode ? 'adminCommodityTypeEdit.save' : 'adminCommodityTypeEdit.create') | message}}</button>
+            </div>
+        </div>
+    </div>
+</div>

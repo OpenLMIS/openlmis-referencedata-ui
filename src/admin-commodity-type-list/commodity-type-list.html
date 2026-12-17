@@ -1,0 +1,46 @@
+<h2>{{'adminCommodityTypeList.commodityTypes' | message}}</h2>
+<section class="openlmis-table-container">
+    <openlmis-sort options="vm.sortOptions"></openlmis-sort>
+    <button id="add-commodity-type" class="add" ui-sref="openlmis.administration.commodityTypes.edit">
+        {{'adminCommodityTypeList.add' | message}}
+    </button>
+    <form ng-submit="vm.search()">
+        <fieldset class="form-group">
+            <label for="name">{{'adminCommodityTypeList.name' | message}}</label>
+            <input type="text" id="name" ng-model="vm.name"/>
+        </fieldset>
+        <fieldset class="form-group">
+            <label for="classificationId">{{'adminCommodityTypeList.classificationId' | message}}</label>
+            <input type="text" id="classificationId" ng-model="vm.classificationId"/>
+        </fieldset>
+        <input type="submit" value="{{'adminCommodityTypeList.search' | message}}"/>
+    </form>
+    <table>
+        <caption ng-if="vm.commodityTypes.length === 0">
+            {{'adminCommodityTypeList.noCommodityTypes' | message}}
+        </caption>
+        <thead>
+            <tr>
+                <th>{{'adminCommodityTypeList.name' | message}}</th>
+                <th>{{'adminCommodityTypeList.classificationSystem' | message}}</th>
+                <th>{{'adminCommodityTypeList.classificationId' | message}}</th>
+                <th>{{'adminCommodityTypeList.parent' | message}}</th>
+                <th>{{'adminCommodityTypeList.actions' | message}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr ng-repeat="commodityType in vm.commodityTypes">
+                <td>{{commodityType.name}}</td>
+                <td>{{commodityType.classificationSystem}}</td>
+                <td>{{commodityType.classificationId}}</td>
+                <td>{{commodityType.parent.name}}</td>
+                <td>
+                    <button ui-sref="openlmis.administration.commodityTypes.edit({id: commodityType.id})">
+                        {{'adminCommodityTypeList.edit' | message}}
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <openlmis-pagination></openlmis-pagination>
+</section>

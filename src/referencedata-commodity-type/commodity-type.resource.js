@@ -28,16 +28,79 @@
         .module('referencedata-commodity-type')
         .factory('CommodityTypeResource', CommodityTypeResource);
 
-    CommodityTypeResource.$inject = ['OpenlmisResource', 'classExtender'];
+    CommodityTypeResource.$inject = ['OpenlmisResource', 'classExtender', 'openlmisUrlFactory', '$resource', '$q'];
 
-    function CommodityTypeResource(OpenlmisResource, classExtender) {
+    function CommodityTypeResource(OpenlmisResource, classExtender, openlmisUrlFactory, $resource, $q) {
 
         classExtender.extend(CommodityTypeResource, OpenlmisResource);
+
+        CommodityTypeResource.prototype.create = save;
+        CommodityTypeResource.prototype.update = save;
+        CommodityTypeResource.prototype.getTradeItemIds = getTradeItemIds;
 
         return CommodityTypeResource;
 
         function CommodityTypeResource() {
             this.super('/api/commodityTypes');
+            this.saveResource = $resource(openlmisUrlFactory('/api/commodityTypes'), {}, {
+                save: {
+                    method: 'PUT'
+                }
+            });
+            this.tradeItemsResource = $resource(openlmisUrlFactory('/api/commodityTypes/:id/tradeItems'), {}, {
+                query: {
+                    method: 'GET',
+                    isArray: true,
+                    // $resource can't hold an array of plain strings.
+                    transformResponse: function(data, headers, status) {
+                        return status === 200 ? angular.fromJson(data).map(function(id) {
+                            return {
+                                id: id
+                            };
+                        }) : data;
+                    }
+                }
+            });
+        }
+
+        /**
+         * @ngdoc method
+         * @methodOf referencedata-commodity-type.CommodityTypeResource
+         * @name save
+         *
+         * @description
+         * Creates or updates the commodity type; available as both create and update. The server takes both on
+         * PUT /api/commodityTypes, with the id in the body only.
+         *
+         * @param  {Object}  commodityType the commodity type; without an id, a new one is created
+         * @return {Promise}               the saved commodity type; rejects if nothing was given or the request fails
+         */
+        function save(commodityType) {
+            if (commodityType) {
+                return this.saveResource.save(undefined, commodityType).$promise;
+            }
+            return $q.reject();
+        }
+
+        /**
+         * @ngdoc method
+         * @methodOf referencedata-commodity-type.CommodityTypeResource
+         * @name getTradeItemIds
+         *
+         * @description
+         * Retrieves the IDs of the trade items classified with the commodity type's classification ID.
+         *
+         * @param  {String}  commodityTypeId the ID of the commodity type
+         * @return {Promise}                 the list of trade item IDs
+         */
+        function getTradeItemIds(commodityTypeId) {
+            return this.tradeItemsResource.query({
+                id: commodityTypeId
+            }).$promise.then(function(tradeItems) {
+                return tradeItems.map(function(tradeItem) {
+                    return tradeItem.id;
+                });
+            });
         }
 
     }

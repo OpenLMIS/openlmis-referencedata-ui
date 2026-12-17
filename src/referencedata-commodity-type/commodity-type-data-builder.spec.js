@@ -26,6 +26,7 @@
         CommodityTypeDataBuilder.prototype.withId = withId;
         CommodityTypeDataBuilder.prototype.withName = withName;
         CommodityTypeDataBuilder.prototype.withClassification = withClassification;
+        CommodityTypeDataBuilder.prototype.withParent = withParent;
         CommodityTypeDataBuilder.prototype.build = build;
 
         return CommodityTypeDataBuilder;
@@ -37,6 +38,7 @@
             this.name = 'Commodity Type ' + CommodityTypeDataBuilder.instanceNumber;
             this.classificationSystem = 'UNSPSC';
             this.classificationId = String(51201600 + CommodityTypeDataBuilder.instanceNumber);
+            this.parent = null;
         }
 
         function withId(id) {
@@ -55,12 +57,18 @@
             return this;
         }
 
+        function withParent(parent) {
+            this.parent = parent;
+            return this;
+        }
+
         function build() {
             return {
                 id: this.id,
                 name: this.name,
                 classificationSystem: this.classificationSystem,
-                classificationId: this.classificationId
+                classificationId: this.classificationId,
+                parent: this.parent
             };
         }
     }
