@@ -1,0 +1,12 @@
+{
+    "adminCommodityTypeList.commodityTypes": "Commodity Types",
+    "adminCommodityTypeList.add": "Add Commodity Type",
+    "adminCommodityTypeList.name": "Name",
+    "adminCommodityTypeList.classificationSystem": "Classification System",
+    "adminCommodityTypeList.classificationId": "Classification ID",
+    "adminCommodityTypeList.parent": "Parent",
+    "adminCommodityTypeList.search": "Search",
+    "adminCommodityTypeList.noCommodityTypes": "No commodity types found.",
+    "adminCommodityTypeList.actions": "Actions",
+    "adminCommodityTypeList.edit": "Edit"
+}
