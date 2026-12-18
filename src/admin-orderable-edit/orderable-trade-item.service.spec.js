@@ -28,6 +28,8 @@ describe('orderableTradeItemService', function() {
             this.TradeItemDataBuilder = $injector.get('TradeItemDataBuilder');
             this.CommodityTypeDataBuilder = $injector.get('CommodityTypeDataBuilder');
             this.ManufacturerDataBuilder = $injector.get('ManufacturerDataBuilder');
+            this.OrderableResource = $injector.get('OrderableResource');
+            this.PageDataBuilder = $injector.get('PageDataBuilder');
         });
 
         this.acme = new this.ManufacturerDataBuilder().withName('Acme')
@@ -640,6 +642,106 @@ describe('orderableTradeItemService', function() {
         it('should return undefined without a trade item', function() {
             expect(this.orderableTradeItemService.getCurrentCommodityType(undefined, this.commodityTypes))
                 .toBeUndefined();
+        });
+    });
+
+    describe('getGenericProducts', function() {
+
+        beforeEach(function() {
+            this.bcgGeneric = new this.OrderableDataBuilder().withIdentifiers({
+                commodityType: this.bcg.id
+            })
+                .withVersionNumber(2)
+                .buildJson();
+            this.bcgGenericOldVersion = angular.copy(this.bcgGeneric);
+            this.bcgGenericOldVersion.meta.versionNumber = 1;
+            this.brand = new this.OrderableDataBuilder().withIdentifiers({
+                tradeItem: 'trade-item-id'
+            })
+                .buildJson();
+            this.unknownGeneric = new this.OrderableDataBuilder().withIdentifiers({
+                commodityType: 'unknown-commodity-type-id'
+            })
+                .buildJson();
+
+            spyOn(this.OrderableResource.prototype, 'query').andReturn(this.$q.resolve(
+                new this.PageDataBuilder()
+                    .withContent([this.bcgGenericOldVersion, this.brand, this.bcgGeneric, this.unknownGeneric])
+                    .build()
+            ));
+        });
+
+        it('should query the products of the commodity types', function() {
+            this.orderableTradeItemService.getGenericProducts(this.commodityTypes);
+
+            expect(this.OrderableResource.prototype.query).toHaveBeenCalledWith({
+                commodityTypeId: [this.bcg.id, this.polio.id, this.gs1Type.id]
+            });
+        });
+
+        it('should map the latest generic product version by commodity type, ignoring other products', function() {
+            var result;
+
+            this.orderableTradeItemService.getGenericProducts(this.commodityTypes)
+                .then(function(genericProducts) {
+                    result = genericProducts;
+                });
+            this.$rootScope.$apply();
+
+            var expected = {};
+            expected[this.bcg.id] = this.bcgGeneric;
+
+            expect(result).toEqual(expected);
+        });
+
+        it('should not query without commodity types', function() {
+            var result;
+
+            this.orderableTradeItemService.getGenericProducts([])
+                .then(function(genericProducts) {
+                    result = genericProducts;
+                });
+            this.$rootScope.$apply();
+
+            expect(result).toEqual({});
+            expect(this.OrderableResource.prototype.query).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('commodity type options', function() {
+
+        beforeEach(function() {
+            this.genericProducts = {};
+            this.genericProducts[this.polio.id] = {
+                id: 'polio-generic-id'
+            };
+        });
+
+        it('should offer the commodity types without a generic product for a new generic product', function() {
+            expect(this.orderableTradeItemService.getGenericCommodityTypeOptions(this.commodityTypes,
+                this.genericProducts)).toEqual([this.bcg, this.gs1Type]);
+        });
+
+        it('should offer the commodity types with a generic product and the current one for a brand product',
+            function() {
+                expect(this.orderableTradeItemService.getBrandCommodityTypeOptions(this.commodityTypes,
+                    this.genericProducts, undefined)).toEqual([this.polio]);
+
+                expect(this.orderableTradeItemService.getBrandCommodityTypeOptions(this.commodityTypes,
+                    this.genericProducts, this.gs1Type.id)).toEqual([this.gs1Type, this.polio]);
+            });
+    });
+
+    describe('isDispensingUnitDifferent', function() {
+
+        it('should compare dispensing units ignoring case', function() {
+            expect(this.orderableTradeItemService.isDispensingUnitDifferent('Vial', 'Tablet')).toBe(true);
+            expect(this.orderableTradeItemService.isDispensingUnitDifferent('Vial', 'vial')).toBe(false);
+        });
+
+        it('should not report a difference when a dispensing unit is missing', function() {
+            expect(this.orderableTradeItemService.isDispensingUnitDifferent(undefined, 'Vial')).toBe(false);
+            expect(this.orderableTradeItemService.isDispensingUnitDifferent('Vial', '')).toBe(false);
         });
     });
 });

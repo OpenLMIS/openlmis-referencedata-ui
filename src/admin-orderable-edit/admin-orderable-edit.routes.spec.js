@@ -111,7 +111,11 @@ describe('openlmis.administration.orderables.edit route', function() {
         this.manufacturers = [new this.ManufacturerDataBuilder().build()];
         this.commodityTypes = [new this.CommodityTypeDataBuilder().build()];
 
+        this.genericProducts = {};
+        this.genericProducts[this.commodityTypes[0].id] = new this.OrderableDataBuilder().build();
+
         spyOn(this.orderableTradeItemService, 'getTradeItem').andReturn(this.$q.resolve(this.tradeItem));
+        spyOn(this.orderableTradeItemService, 'getGenericProducts').andReturn(this.$q.resolve(this.genericProducts));
         spyOn(this.ManufacturerResource.prototype, 'getAll').andReturn(this.$q.resolve(this.manufacturers));
         spyOn(this.CommodityTypeResource.prototype, 'query').andReturn(this.$q.resolve(
             new this.PageDataBuilder()
@@ -169,14 +173,16 @@ describe('openlmis.administration.orderables.edit route', function() {
             expect(this.getResolvedValue('otherProducts')).toBeUndefined();
         });
 
-        it('should resolve manufacturers and commodity types', function() {
+        it('should resolve manufacturers, commodity types and their generic products', function() {
             this.goToState('/general');
 
             expect(this.getResolvedValue('manufacturers')).toEqual(this.manufacturers);
             expect(this.getResolvedValue('commodityTypes')).toEqual(this.commodityTypes);
+            expect(this.getResolvedValue('genericProducts')).toEqual(this.genericProducts);
+            expect(this.orderableTradeItemService.getGenericProducts).toHaveBeenCalledWith(this.commodityTypes);
         });
 
-        it('should resolve empty lists for a generic product', function() {
+        it('should resolve no manufacturers and no generic products for a generic product', function() {
             this.orderable.identifiers = {
                 commodityType: this.commodityTypes[0].id
             };
@@ -184,9 +190,10 @@ describe('openlmis.administration.orderables.edit route', function() {
             this.goToState('/general');
 
             expect(this.getResolvedValue('manufacturers')).toEqual([]);
-            expect(this.getResolvedValue('commodityTypes')).toEqual([]);
+            expect(this.getResolvedValue('commodityTypes')).toEqual(this.commodityTypes);
+            expect(this.getResolvedValue('genericProducts')).toEqual({});
             expect(this.ManufacturerResource.prototype.getAll).not.toHaveBeenCalled();
-            expect(this.CommodityTypeResource.prototype.query).not.toHaveBeenCalled();
+            expect(this.orderableTradeItemService.getGenericProducts).not.toHaveBeenCalled();
         });
 
         it('should resolve canEditTradeItem as true with ORDERABLES_MANAGE', function() {

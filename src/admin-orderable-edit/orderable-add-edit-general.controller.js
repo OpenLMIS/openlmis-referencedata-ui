@@ -31,12 +31,12 @@
     controller.$inject = [
         'orderable', '$state', 'OrderableResource', 'FunctionDecorator', 'successNotificationKey',
         'errorNotificationKey', 'orderableListRelativePath', 'tradeItem', 'manufacturers', 'commodityTypes',
-        'canEditTradeItem', 'orderableTradeItemService'
+        'canEditTradeItem', 'orderableTradeItemService', 'genericProducts'
     ];
 
     function controller(orderable, $state, OrderableResource, FunctionDecorator, successNotificationKey,
                         errorNotificationKey, orderableListRelativePath, tradeItem, manufacturers, commodityTypes,
-                        canEditTradeItem, orderableTradeItemService) {
+                        canEditTradeItem, orderableTradeItemService, genericProducts) {
 
         var vm = this,
             isNew,
@@ -44,6 +44,8 @@
 
         vm.$onInit = onInit;
         vm.goToOrderableList  = goToOrderableList;
+        vm.onGenericProductChange = onGenericProductChange;
+        vm.getDifferentGenericDispensingUnit = getDifferentGenericDispensingUnit;
         vm.saveOrderable = new FunctionDecorator()
             .decorateFunction(saveOrderable)
             .withSuccessNotification(successNotificationKey)
@@ -64,6 +66,7 @@
 
             vm.orderable = orderable;
             isNew = !orderable.id;
+            vm.isNew = isNew;
             tradeItemContext = {
                 tradeItem: tradeItem,
                 commodityTypes: commodityTypes,
@@ -75,9 +78,55 @@
             vm.manufacturerId = tradeItem && tradeItem.manufacturer ? tradeItem.manufacturer.id : undefined;
             vm.manufacturerOptions = orderableTradeItemService.getManufacturerOptions(manufacturers, vm.manufacturerId);
             vm.commodityTypeId = currentCommodityType ? currentCommodityType.id : undefined;
-            vm.commodityTypes = _.sortBy(commodityTypes, function(commodityType) {
-                return commodityType.name.toLowerCase();
-            });
+            vm.commodityTypes = orderableTradeItemService.getBrandCommodityTypeOptions(commodityTypes,
+                genericProducts, vm.commodityTypeId);
+            vm.genericCommodityTypes = orderableTradeItemService.getGenericCommodityTypeOptions(commodityTypes,
+                genericProducts);
+            vm.genericCommodityTypeId = undefined;
+            vm.linkedCommodityType = vm.isGenericProduct ? _.findWhere(commodityTypes, {
+                id: orderable.identifiers.commodityType
+            }) : undefined;
+        }
+
+        /**
+         * @ngdoc method
+         * @methodOf admin-orderable-edit.controller:OrderableAddEditGeneralController
+         * @name onGenericProductChange
+         *
+         * @description
+         * Fills in an empty dispensing unit with the one of the selected generic product, which a brand product
+         * must match to be grouped under it.
+         */
+        function onGenericProductChange() {
+            var genericProduct = genericProducts[vm.commodityTypeId],
+                dispensable = vm.orderable.dispensable;
+
+            if (genericProduct && genericProduct.dispensable && genericProduct.dispensable.dispensingUnit
+                && !(dispensable && dispensable.dispensingUnit)) {
+                vm.orderable.dispensable = angular.extend({}, dispensable, {
+                    dispensingUnit: genericProduct.dispensable.dispensingUnit
+                });
+            }
+        }
+
+        /**
+         * @ngdoc method
+         * @methodOf admin-orderable-edit.controller:OrderableAddEditGeneralController
+         * @name getDifferentGenericDispensingUnit
+         *
+         * @description
+         * The dispensing unit of the selected generic product, when this brand product's differs from it.
+         *
+         * @return {String} the generic product's dispensing unit, or undefined when they match or there is nothing
+         *                  to compare
+         */
+        function getDifferentGenericDispensingUnit() {
+            var genericProduct = vm.isGenericProduct ? undefined : genericProducts[vm.commodityTypeId],
+                genericUnit = genericProduct && genericProduct.dispensable
+                    ? genericProduct.dispensable.dispensingUnit : undefined,
+                unit = vm.orderable.dispensable ? vm.orderable.dispensable.dispensingUnit : undefined;
+
+            return orderableTradeItemService.isDispensingUnitDifferent(unit, genericUnit) ? genericUnit : undefined;
         }
 
         /**
@@ -101,9 +150,14 @@
          *
          * @description
          * Saves the selected manufacturer and generic product on the product's trade item, then updates the
-         * orderable and returns to the orderable list on success.
+         * orderable and returns to the orderable list on success. A new generic product is linked to the selected
+         * commodity type instead and gets no trade item.
          */
         function saveOrderable() {
+            if (isNew) {
+                applyProductType();
+            }
+
             return orderableTradeItemService
                 .saveTradeItem(vm.orderable, {
                     manufacturerId: vm.manufacturerId,
@@ -121,6 +175,18 @@
                         goToOrderableList();
                     }
                 });
+        }
+
+        // A new product is a brand or a generic product as last chosen, also when an earlier save failed.
+        function applyProductType() {
+            var identifiers = angular.extend({}, vm.orderable.identifiers);
+            delete identifiers.commodityType;
+            if (vm.isGenericProduct) {
+                identifiers = {
+                    commodityType: vm.genericCommodityTypeId
+                };
+            }
+            vm.orderable.identifiers = identifiers;
         }
 
     }

@@ -78,14 +78,17 @@
                         }
                         return new ManufacturerResource().getAll();
                     },
-                    commodityTypes: function(orderable, orderableTradeItemService, CommodityTypeResource) {
-                        if (orderableTradeItemService.isGenericProduct(orderable)) {
-                            return [];
-                        }
+                    commodityTypes: function(CommodityTypeResource) {
                         return new CommodityTypeResource().query()
                             .then(function(page) {
                                 return page.content;
                             });
+                    },
+                    genericProducts: function(orderable, commodityTypes, orderableTradeItemService) {
+                        if (orderableTradeItemService.isGenericProduct(orderable)) {
+                            return {};
+                        }
+                        return orderableTradeItemService.getGenericProducts(commodityTypes);
                     },
                     canEditTradeItem: function(authorizationService, permissionService, ADMINISTRATION_RIGHTS) {
                         var user = authorizationService.getUser();

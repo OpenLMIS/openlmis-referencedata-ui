@@ -57,6 +57,9 @@
                             return page.content;
                         });
                 },
+                genericProducts: function(commodityTypes, orderableTradeItemService) {
+                    return orderableTradeItemService.getGenericProducts(commodityTypes);
+                },
                 canEditTradeItem: function(authorizationService, permissionService, ADMINISTRATION_RIGHTS) {
                     var user = authorizationService.getUser();
                     return permissionService

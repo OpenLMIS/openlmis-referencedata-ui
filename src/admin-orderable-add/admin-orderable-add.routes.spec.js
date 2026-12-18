@@ -36,17 +36,23 @@ describe('openlmis.administration.orderables.add state', function() {
             this.permissionService = $injector.get('permissionService');
             this.authorizationService = $injector.get('authorizationService');
             this.ADMINISTRATION_RIGHTS = $injector.get('ADMINISTRATION_RIGHTS');
+            this.orderableTradeItemService = $injector.get('orderableTradeItemService');
         });
 
         this.user = new this.AuthUserDataBuilder().build();
 
         this.manufacturers = [new this.ManufacturerDataBuilder().build()];
         this.commodityTypes = [new this.CommodityTypeDataBuilder().build()];
+        this.genericProducts = {};
+        this.genericProducts[this.commodityTypes[0].id] = {
+            id: 'generic-product-id'
+        };
 
         spyOn(this.paginationService, 'registerUrl').andReturn(this.$q.resolve());
         spyOn(this.ProgramResource.prototype, 'query').andReturn(this.$q.resolve([]));
         spyOn(this.authorizationService, 'getUser').andReturn(this.user);
         spyOn(this.permissionService, 'hasPermissionWithAnyProgramAndAnyFacility').andReturn(this.$q.resolve());
+        spyOn(this.orderableTradeItemService, 'getGenericProducts').andReturn(this.$q.resolve(this.genericProducts));
         spyOn(this.ManufacturerResource.prototype, 'getAll').andReturn(this.$q.resolve(this.manufacturers));
         spyOn(this.CommodityTypeResource.prototype, 'query').andReturn(this.$q.resolve(
             new this.PageDataBuilder()
@@ -77,6 +83,8 @@ describe('openlmis.administration.orderables.add state', function() {
         expect(this.getResolvedValue('otherProducts')).toBeUndefined();
         expect(this.getResolvedValue('manufacturers')).toEqual(this.manufacturers);
         expect(this.getResolvedValue('commodityTypes')).toEqual(this.commodityTypes);
+        expect(this.getResolvedValue('genericProducts')).toEqual(this.genericProducts);
+        expect(this.orderableTradeItemService.getGenericProducts).toHaveBeenCalledWith(this.commodityTypes);
     });
 
     it('should resolve canEditTradeItem as true with ORDERABLES_MANAGE', function() {
