@@ -5,9 +5,36 @@
     <input id="fullProductName" type="text" ng-model="vm.orderable.fullProductName" />
     <label for="description">{{'adminOrderableEdit.description' | message}}</label>
     <input id="description" type="text" ng-model="vm.orderable.description" />
-    <p class="note" ng-if="vm.isGenericProduct">
-        {{'adminOrderableEdit.genericProductManufacturerNote' | message}}
-    </p>
+    <fieldset class="form-group" ng-if="vm.isNew">
+        <legend>{{'adminOrderableEdit.productType' | message}}</legend>
+        <label class="radio">
+            <input type="radio" name="productType" ng-model="vm.isGenericProduct" ng-value="false" />
+            {{'adminOrderableEdit.brandProduct' | message}}
+        </label>
+        <label class="radio">
+            <input type="radio" name="productType" ng-model="vm.isGenericProduct" ng-value="true" />
+            {{'adminOrderableEdit.genericProductType' | message}}
+        </label>
+    </fieldset>
+    <div ng-if="vm.isGenericProduct">
+        <label for="genericCommodityType" ng-if="vm.isNew">{{'adminOrderableEdit.commodityType' | message}}</label>
+        <select id="genericCommodityType" ng-if="vm.isNew" ng-model="vm.genericCommodityTypeId"
+                ng-options="commodityType.id as commodityType.name for commodityType in vm.genericCommodityTypes"
+                required>
+        </select>
+        <p class="note" ng-if="vm.isNew && !vm.genericCommodityTypes.length">
+            {{'adminOrderableEdit.noCommodityTypeWithoutGenericProduct' | message}}
+        </p>
+        <p ng-if="!vm.isNew">
+            {{'adminOrderableEdit.linkedCommodityType' | message}}:
+            <strong ng-if="vm.linkedCommodityType">{{vm.linkedCommodityType.name}}
+                ({{vm.linkedCommodityType.classificationSystem}} {{vm.linkedCommodityType.classificationId}})</strong>
+            <strong ng-if="!vm.linkedCommodityType">{{vm.orderable.identifiers.commodityType}}</strong>
+        </p>
+        <p class="note">
+            {{'adminOrderableEdit.genericProductManufacturerNote' | message}}
+        </p>
+    </div>
     <div ng-if="!vm.isGenericProduct">
         <h3>{{'adminOrderableEdit.tradeItem' | message}}</h3>
         <p class="note">
@@ -21,12 +48,19 @@
         <label for="genericProduct">{{'adminOrderableEdit.genericProduct' | message}}</label>
         <select id="genericProduct" ng-model="vm.commodityTypeId"
                 ng-options="commodityType.id as commodityType.name for commodityType in vm.commodityTypes"
+                ng-change="vm.onGenericProductChange()"
                 ng-disabled="!vm.canEditTradeItem">
         </select>
+        <p class="note">
+            {{'adminOrderableEdit.genericProductNote' | message}}
+        </p>
     </div>
     <h3>{{'adminOrderableEdit.packSizeInformation' | message}}</h3>
     <label for="dispensingUnit">{{'adminOrderableEdit.dispensingUnit' | message}}</label>
     <input id="dispensingUnit" type="text" ng-model="vm.orderable.dispensable.dispensingUnit" />
+    <p class="admin-orderable-edit-warning" ng-if="vm.getDifferentGenericDispensingUnit()">
+        {{'adminOrderableEdit.dispensingUnitDiffersFromGeneric' | message: {dispensingUnit: vm.getDifferentGenericDispensingUnit()} }}
+    </p>
     <p class="note">
         {{ 'adminOrderableEdit.dispensingUnit.info' | message}}
     </p>

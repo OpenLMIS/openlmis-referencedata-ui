@@ -69,7 +69,21 @@ describe('OrderableAddEditGeneralController', function() {
             tradeItem: this.tradeItem.id
         };
         this.manufacturers = [this.inactive, this.acme];
-        this.commodityTypes = [this.polio, this.bcg];
+        this.measles = new this.CommodityTypeDataBuilder().withName('Measles')
+            .withClassification('UNSPSC', '51201625')
+            .build();
+        this.commodityTypes = [this.polio, this.bcg, this.measles];
+        this.polioGeneric = new this.OrderableDataBuilder().buildJson();
+        this.polioGeneric.dispensable = {
+            dispensingUnit: 'Vial'
+        };
+        this.bcgGeneric = new this.OrderableDataBuilder().buildJson();
+        this.bcgGeneric.dispensable = {
+            dispensingUnit: 'Ampoule'
+        };
+        this.genericProducts = {};
+        this.genericProducts[this.polio.id] = this.polioGeneric;
+        this.genericProducts[this.bcg.id] = this.bcgGeneric;
         this.canEditTradeItem = true;
 
         var test = this;
@@ -86,7 +100,8 @@ describe('OrderableAddEditGeneralController', function() {
                 tradeItem: this.tradeItem,
                 manufacturers: this.manufacturers,
                 commodityTypes: this.commodityTypes,
-                canEditTradeItem: this.canEditTradeItem
+                canEditTradeItem: this.canEditTradeItem,
+                genericProducts: this.genericProducts
             });
             this.vm.$onInit();
         };
@@ -138,6 +153,46 @@ describe('OrderableAddEditGeneralController', function() {
             expect(this.vm.isGenericProduct).toBe(true);
         });
 
+        it('should list only commodity types with a generic product for a brand product', function() {
+            expect(this.vm.commodityTypes).not.toContain(this.measles);
+        });
+
+        it('should keep the current commodity type in the brand options without a generic product', function() {
+            this.tradeItem.classifications = [{
+                classificationSystem: 'UNSPSC',
+                classificationId: '51201625'
+            }];
+
+            this.initController();
+
+            expect(this.vm.commodityTypeId).toEqual(this.measles.id);
+            expect(this.vm.commodityTypes).toEqual([this.bcg, this.measles, this.polio]);
+        });
+
+        it('should offer only commodity types without a generic product for a new generic product', function() {
+            expect(this.vm.genericCommodityTypes).toEqual([this.measles]);
+        });
+
+        it('should expose isNew', function() {
+            expect(this.vm.isNew).toBe(false);
+
+            this.orderable.id = undefined;
+            this.initController();
+
+            expect(this.vm.isNew).toBe(true);
+        });
+
+        it('should expose the linked commodity type of a generic product', function() {
+            expect(this.vm.linkedCommodityType).toBeUndefined();
+
+            this.orderable.identifiers = {
+                commodityType: this.measles.id
+            };
+            this.initController();
+
+            expect(this.vm.linkedCommodityType).toEqual(this.measles);
+        });
+
         it('should expose canEditTradeItem from the resolve', function() {
             expect(this.vm.canEditTradeItem).toBe(true);
 
@@ -147,6 +202,81 @@ describe('OrderableAddEditGeneralController', function() {
             expect(this.vm.canEditTradeItem).toBe(false);
         });
 
+    });
+
+    describe('onGenericProductChange', function() {
+
+        it('should fill in an empty dispensing unit from the generic product', function() {
+            this.vm.orderable.dispensable = undefined;
+            this.vm.commodityTypeId = this.polio.id;
+
+            this.vm.onGenericProductChange();
+
+            expect(this.vm.orderable.dispensable.dispensingUnit).toEqual('Vial');
+        });
+
+        it('should keep a dispensing unit already entered', function() {
+            this.vm.orderable.dispensable = {
+                dispensingUnit: 'Tablet'
+            };
+            this.vm.commodityTypeId = this.polio.id;
+
+            this.vm.onGenericProductChange();
+
+            expect(this.vm.orderable.dispensable.dispensingUnit).toEqual('Tablet');
+        });
+
+        it('should not change the dispensing unit without a generic product', function() {
+            this.vm.orderable.dispensable = undefined;
+            this.vm.commodityTypeId = this.measles.id;
+
+            this.vm.onGenericProductChange();
+
+            expect(this.vm.orderable.dispensable).toBeUndefined();
+        });
+    });
+
+    describe('getDifferentGenericDispensingUnit', function() {
+
+        beforeEach(function() {
+            this.vm.commodityTypeId = this.polio.id;
+        });
+
+        it('should return the generic product\'s dispensing unit when it differs', function() {
+            this.vm.orderable.dispensable = {
+                dispensingUnit: 'Tablet'
+            };
+
+            expect(this.vm.getDifferentGenericDispensingUnit()).toEqual('Vial');
+        });
+
+        it('should ignore case as the server does', function() {
+            this.vm.orderable.dispensable = {
+                dispensingUnit: 'vial'
+            };
+
+            expect(this.vm.getDifferentGenericDispensingUnit()).toBeUndefined();
+        });
+
+        it('should return undefined without a dispensing unit or a generic product', function() {
+            this.vm.orderable.dispensable = {};
+
+            expect(this.vm.getDifferentGenericDispensingUnit()).toBeUndefined();
+
+            this.vm.orderable.dispensable.dispensingUnit = 'Tablet';
+            this.vm.commodityTypeId = this.measles.id;
+
+            expect(this.vm.getDifferentGenericDispensingUnit()).toBeUndefined();
+        });
+
+        it('should return undefined for a generic product', function() {
+            this.vm.orderable.dispensable = {
+                dispensingUnit: 'Tablet'
+            };
+            this.vm.isGenericProduct = true;
+
+            expect(this.vm.getDifferentGenericDispensingUnit()).toBeUndefined();
+        });
     });
 
     describe('goToOrderableList', function() {
@@ -254,6 +384,55 @@ describe('OrderableAddEditGeneralController', function() {
             this.$rootScope.$apply();
 
             expect(this.$state.go).not.toHaveBeenCalled();
+        });
+
+        it('should link a new generic product to the selected commodity type', function() {
+            this.orderable.id = undefined;
+            this.orderable.identifiers = {};
+            this.tradeItem = undefined;
+            this.initController();
+            this.vm.isGenericProduct = true;
+            this.vm.genericCommodityTypeId = this.measles.id;
+
+            this.vm.saveOrderable();
+            this.$rootScope.$apply();
+
+            expect(this.OrderableResource.prototype.update.mostRecentCall.args[0].identifiers).toEqual({
+                commodityType: this.measles.id
+            });
+        });
+
+        it('should not link a new brand product to a commodity type chosen before', function() {
+            this.orderable.id = undefined;
+            this.orderable.identifiers = {};
+            this.tradeItem = undefined;
+            this.initController();
+            this.OrderableResource.prototype.update.andReturn(this.$q.reject());
+            this.vm.isGenericProduct = true;
+            this.vm.genericCommodityTypeId = this.measles.id;
+            this.vm.saveOrderable();
+            this.$rootScope.$apply();
+
+            this.vm.isGenericProduct = false;
+            this.vm.saveOrderable();
+            this.$rootScope.$apply();
+
+            expect(this.OrderableResource.prototype.update.mostRecentCall.args[0].identifiers.commodityType)
+                .toBeUndefined();
+        });
+
+        it('should keep the identifiers of an existing generic product', function() {
+            this.orderable.identifiers = {
+                commodityType: this.bcg.id
+            };
+            this.initController();
+
+            this.vm.saveOrderable();
+            this.$rootScope.$apply();
+
+            expect(this.OrderableResource.prototype.update.mostRecentCall.args[0].identifiers).toEqual({
+                commodityType: this.bcg.id
+            });
         });
 
         it('should redirect to the edit screen if creating a new orderable', function() {

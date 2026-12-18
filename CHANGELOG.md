@@ -2,6 +2,7 @@
 ==================
 
 New functionality:
+* [OLMIS-8496](https://openlmis.atlassian.net/browse/OLMIS-8496): Administration > Products > Add Product creates a generic product, linked to a commodity type that has none yet, or a brand product. The product list shows the type, and a generic product's edit screen its commodity type.
 * [OLMIS-8494](https://openlmis.atlassian.net/browse/OLMIS-8494): Added Administration > Commodity Types, for users with the ORDERABLES_MANAGE right: a sortable list with name and classification ID filters, and a modal to add and edit a commodity type.
 * [OLMIS-8430](https://openlmis.atlassian.net/browse/OLMIS-8430): Added Administration > Manufacturers: a list with name, country and active filters, which works offline from the last list loaded online, and a modal to add and edit a manufacturer. Added manufacturer.csv to Data Import and Data Export, and the MANUFACTURERS_MANAGE right as `ADMINISTRATION_RIGHTS.MANUFACTURERS_MANAGE`. The Administration menu now opens offline for screens that support it.
 * [OLMIS-8430](https://openlmis.atlassian.net/browse/OLMIS-8430): Administration > Products > Edit and Add Product set the product's manufacturer and generic product, saved on its trade item, which is created when the product has none.

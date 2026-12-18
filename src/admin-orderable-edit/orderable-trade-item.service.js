@@ -23,21 +23,120 @@
      *
      * @description
      * Reads and saves the trade item behind a product: its manufacturer and its generic product
-     * (commodity type), as the product edit form shows them.
+     * (commodity type), as the product edit form shows them. Also finds the generic products of commodity types:
+     * a generic product is the one linked to the commodity type itself, the brand products are grouped under it.
      */
     angular
         .module('admin-orderable-edit')
         .service('orderableTradeItemService', service);
 
-    service.$inject = ['$q', 'tradeItemService', 'TradeItemResource'];
+    service.$inject = ['$q', 'tradeItemService', 'TradeItemResource', 'OrderableResource'];
 
-    function service($q, tradeItemService, TradeItemResource) {
+    function service($q, tradeItemService, TradeItemResource, OrderableResource) {
 
         this.isGenericProduct = isGenericProduct;
         this.getTradeItem = getTradeItem;
         this.getManufacturerOptions = getManufacturerOptions;
         this.getCurrentCommodityType = getCurrentCommodityType;
         this.saveTradeItem = saveTradeItem;
+        this.getGenericProducts = getGenericProducts;
+        this.getGenericCommodityTypeOptions = getGenericCommodityTypeOptions;
+        this.getBrandCommodityTypeOptions = getBrandCommodityTypeOptions;
+        this.isDispensingUnitDifferent = isDispensingUnitDifferent;
+
+        /**
+         * @ngdoc method
+         * @methodOf admin-orderable-edit.orderableTradeItemService
+         * @name getGenericProducts
+         *
+         * @description
+         * Finds the generic product of each of the given commodity types. The result is filtered here as well,
+         * because the cached orderable resource answers a not-modified response with every cached product.
+         *
+         * @param  {Array}   commodityTypes the commodity types
+         * @return {Promise}                a map of commodity type id to its generic product; a commodity type
+         *                                  without one is not in it
+         */
+        function getGenericProducts(commodityTypes) {
+            var ids = _.pluck(commodityTypes, 'id');
+            if (!ids.length) {
+                return $q.resolve({});
+            }
+
+            return new OrderableResource()
+                .query({
+                    commodityTypeId: ids
+                })
+                .then(function(page) {
+                    return (page.content || []).reduce(function(genericProducts, orderable) {
+                        var commodityTypeId = orderable.identifiers ? orderable.identifiers.commodityType : undefined,
+                            current = genericProducts[commodityTypeId];
+
+                        if (ids.indexOf(commodityTypeId) > -1 && (!current || isNewerVersion(orderable, current))) {
+                            genericProducts[commodityTypeId] = orderable;
+                        }
+                        return genericProducts;
+                    }, {});
+                });
+        }
+
+        /**
+         * @ngdoc method
+         * @methodOf admin-orderable-edit.orderableTradeItemService
+         * @name getGenericCommodityTypeOptions
+         *
+         * @description
+         * The commodity types a new generic product can be created for: those without a generic product yet,
+         * sorted by name.
+         *
+         * @param  {Array}  commodityTypes  all commodity types
+         * @param  {Object} genericProducts the generic products by commodity type id
+         * @return {Array}                  the options
+         */
+        function getGenericCommodityTypeOptions(commodityTypes, genericProducts) {
+            return sortByName(commodityTypes.filter(function(commodityType) {
+                return !genericProducts[commodityType.id];
+            }));
+        }
+
+        /**
+         * @ngdoc method
+         * @methodOf admin-orderable-edit.orderableTradeItemService
+         * @name getBrandCommodityTypeOptions
+         *
+         * @description
+         * The generic products a brand product can be put under: the commodity types that have a generic
+         * product, plus the current one even without it, sorted by name. A brand product under a commodity type
+         * without a generic product is not grouped anywhere in stock on hand.
+         *
+         * @param  {Array}  commodityTypes  all commodity types
+         * @param  {Object} genericProducts the generic products by commodity type id
+         * @param  {String} currentId       the id of the current commodity type, if any
+         * @return {Array}                  the options
+         */
+        function getBrandCommodityTypeOptions(commodityTypes, genericProducts, currentId) {
+            return sortByName(commodityTypes.filter(function(commodityType) {
+                return genericProducts[commodityType.id] || commodityType.id === currentId;
+            }));
+        }
+
+        /**
+         * @ngdoc method
+         * @methodOf admin-orderable-edit.orderableTradeItemService
+         * @name isDispensingUnitDifferent
+         *
+         * @description
+         * Whether two dispensing units differ, ignoring case as the server does. A brand product is grouped under
+         * its generic product only when their dispensing units match. A missing unit never differs.
+         *
+         * @param  {String}  dispensingUnit      the one dispensing unit
+         * @param  {String}  otherDispensingUnit the other dispensing unit
+         * @return {Boolean}                     true when both are given and differ
+         */
+        function isDispensingUnitDifferent(dispensingUnit, otherDispensingUnit) {
+            return !!dispensingUnit && !!otherDispensingUnit
+                && dispensingUnit.toLowerCase() !== otherDispensingUnit.toLowerCase();
+        }
 
         /**
          * @ngdoc method
@@ -260,6 +359,20 @@
         function getCommodityTypeId(tradeItem, commodityTypes) {
             var current = getCurrentCommodityType(tradeItem, commodityTypes);
             return current ? current.id : undefined;
+        }
+
+        function isNewerVersion(orderable, other) {
+            return orderable.id === other.id && getVersionNumber(orderable) > getVersionNumber(other);
+        }
+
+        function getVersionNumber(orderable) {
+            return orderable.meta ? Number(orderable.meta.versionNumber) : 0;
+        }
+
+        function sortByName(commodityTypes) {
+            return _.sortBy(commodityTypes, function(commodityType) {
+                return commodityType.name.toLowerCase();
+            });
         }
 
         function getTradeItemId(orderable) {
