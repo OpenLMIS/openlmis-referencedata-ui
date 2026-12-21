@@ -1,4 +1,4 @@
-5.7.2-SNAPSHOT (WIP)
+5.7.2-RDC1 (RDC build) / 2026-12-21
 ==================
 
 New functionality:
